@@ -182,7 +182,7 @@ variable {ι : Type*} [DecidableEq ι] {s t u : Finset ι}
 /-- If `u ⊆ s` and `u ⊆ t`, then `s ∆ t` has at most `#(s \ u) + #(t \ u)` elements. -/
 lemma card_symmDiff_le_card_sdiff_add_card_sdiff (hs : u ⊆ s) (ht : u ⊆ t) :
     #(s ∆ t) ≤ #(s \ u) + #(t \ u) := by
-  grw [symmDiff_triangle s u t, sup_eq_union, card_union_le, symmDiff_of_ge hs, symmDiff_of_le ht]
+  grw [symmDiff_triangle s u t, card_union_le, symmDiff_of_ge hs, symmDiff_of_le ht]
 
 /-- If `t ⊆ s` keeps more than a `1 - μ` proportion of `s`, then `s \ t` has at most `μ * #s`
 elements. -/

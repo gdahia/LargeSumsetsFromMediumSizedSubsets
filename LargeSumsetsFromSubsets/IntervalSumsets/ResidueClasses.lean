@@ -281,7 +281,7 @@ lemma card_Ico_sdiff_le_add_one :
 at most three points more than it misses of the class. -/
 lemma card_symmDiff_Ico_le (hA : A ⊆ rescaledClass d r (Ico a (a + m))) :
     #(A ∆ Ico (a / d) (a / d + (m / d : ℕ))) ≤ #(rescaledClass d r (Ico a (a + m)) \ A) + 3 := by
-  grw [symmDiff_def, sup_eq_union, card_union_le, card_sdiff_Ico_le_two hA,
+  grw [symmDiff_def, card_union_le, card_sdiff_Ico_le_two hA,
     card_Ico_sdiff_le_add_one (r := r)]
   grind
 

@@ -13,14 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0"
+rev = "v4.36.0"
 
 # Proves Corollary 24 and a form of Theorem 31 of Bollobás, Leader and Tiba, *Large sumsets from
 # small subsets*, which replace Theorems 4 and 5 of *Large sumsets from medium-sized subsets*.
 [[require]]
 name = "LargeSumsetsFromSmallSubsets"
-git = "https://github.com/gdahia/LargeSumsetsFromSmallSubsets"
-rev = "34a01bd2efb6a2c6000b8d6c2edf45e3cd6427bb"
+path = "../LargeSumsetsFromSmallSubsets"
 
 # The full proof development; `Solution.lean` imports it.
 [[lean_lib]]

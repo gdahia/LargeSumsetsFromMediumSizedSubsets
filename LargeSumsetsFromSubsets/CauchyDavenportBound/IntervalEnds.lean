@@ -91,7 +91,7 @@ lemma card_symmDiff_union_add (A : Finset α) {X Y : Finset α} (h : Disjoint X 
 
 /-- The triangle inequality for the sizes of symmetric differences. -/
 lemma card_symmDiff_le_add (X Y Z : Finset α) : #(X ∆ Z) ≤ #(X ∆ Y) + #(Y ∆ Z) := by
-  grw [symmDiff_triangle X Y Z, sup_eq_union, card_union_le]
+  grw [symmDiff_triangle X Y Z, card_union_le]
 
 /-- A set `Y` has at most `#X + #(X ∆ Y)` elements. -/
 lemma card_le_card_add_card_symmDiff (X Y : Finset α) : #Y ≤ #X + #(X ∆ Y) := by

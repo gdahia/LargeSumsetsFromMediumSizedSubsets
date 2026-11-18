@@ -134,7 +134,7 @@ lemma card_sdiff_le_card_symmDiff {α : Type*} [DecidableEq α] (s t : Finset α
 /-- If `s` and `t` differ in at most `c` points, each has at most `c` points outside the other. -/
 lemma card_sdiff_le_and_card_sdiff_le_of_card_symmDiff_le {α : Type*} [DecidableEq α]
     {s t : Finset α} {c : ℝ} (h : #(s ∆ t) ≤ c) : #(s \ t) ≤ c ∧ #(t \ s) ≤ c := by
-  rw [symmDiff_def, sup_eq_union] at h
+  rw [symmDiff_def] at h
   exact ⟨by grw [← h, ← subset_union_left], by grw [← h, ← subset_union_right]⟩
 
 /-- A set `X ⊆ Ico a (a + m)` has at most `m` elements. -/
