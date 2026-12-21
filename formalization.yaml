@@ -181,21 +181,21 @@ review:
   notes: "Unreviewed"
 
 alignment:
-  namespace: "LargeSumsetsFromSubsets"
+  namespace: "LargeSumsetsFromMediumSizedSubsets"
   statements:
     - source: "Theorem 1"
-      lean: "LargeSumsetsFromSubsets.exists_subset_card_eq_card_add_card_sub_one_le_card_add'"
-      module: "LargeSumsetsFromSubsetsPalomar.Challenge"
+      lean: "LargeSumsetsFromMediumSizedSubsets.exists_subset_card_eq_card_add_card_sub_one_le_card_add'"
+      module: "LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge"
       status: "proved"
       note: >-
         Library form: exists_subset_card_eq_card_add_card_sub_one_le_card_add in
-        LargeSumsetsFromSubsets.ZMod.
+        LargeSumsetsFromMediumSizedSubsets.ZMod.
     - source: "Theorem 2"
-      lean: "LargeSumsetsFromSubsets.exists_forall_exists_subset_min_lt_expect_card_add'"
-      module: "LargeSumsetsFromSubsetsPalomar.Challenge"
+      lean: "LargeSumsetsFromMediumSizedSubsets.exists_forall_exists_subset_min_lt_expect_card_add'"
+      module: "LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge"
       status: "proved"
       note: >-
         Library form with the explicit constant MediumSizedSubsets.c σ ε:
-        exists_subset_min_lt_expect_card_add in LargeSumsetsFromSubsets.AddCommGroup.
+        exists_subset_min_lt_expect_card_add in LargeSumsetsFromMediumSizedSubsets.AddCommGroup.
 
 acknowledgements: "Lean 4 and Mathlib; the Palomar registry template."

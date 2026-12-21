@@ -1,9 +1,9 @@
 {
-  "challenge_module": "LargeSumsetsFromSubsetsPalomar.Challenge",
-  "solution_module": "LargeSumsetsFromSubsetsPalomar.Solution",
+  "challenge_module": "LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge",
+  "solution_module": "LargeSumsetsFromMediumSizedSubsetsPalomar.Solution",
   "theorem_names": [
-    "LargeSumsetsFromSubsets.exists_subset_card_eq_card_add_card_sub_one_le_card_add'",
-    "LargeSumsetsFromSubsets.exists_forall_exists_subset_min_lt_expect_card_add'"
+    "LargeSumsetsFromMediumSizedSubsets.exists_subset_card_eq_card_add_card_sub_one_le_card_add'",
+    "LargeSumsetsFromMediumSizedSubsets.exists_forall_exists_subset_min_lt_expect_card_add'"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

@@ -1,7 +1,7 @@
-name = "LargeSumsetsFromSubsets"
+name = "LargeSumsetsFromMediumSizedSubsets"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["LargeSumsetsFromSubsets", "Solution"]
+defaultTargets = ["LargeSumsetsFromMediumSizedSubsets", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -23,15 +23,15 @@ rev = "v4.37.1"
 
 # The full proof development; `Solution.lean` imports it.
 [[lean_lib]]
-name = "LargeSumsetsFromSubsets"
+name = "LargeSumsetsFromMediumSizedSubsets"
 
 # The statement-only surface a reader audits. Not a default target, so that `lake build` does not
 # build its `sorry`s; the comparator job builds it by name.
 [[lean_lib]]
 name = "Challenge"
-roots = ["LargeSumsetsFromSubsetsPalomar.Challenge"]
+roots = ["LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge"]
 
 # Proves the declarations stated in `Challenge.lean`; Comparator checks the two agree.
 [[lean_lib]]
 name = "Solution"
-roots = ["LargeSumsetsFromSubsetsPalomar.Solution"]
+roots = ["LargeSumsetsFromMediumSizedSubsetsPalomar.Solution"]

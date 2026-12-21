@@ -10,9 +10,9 @@ have a sumset of almost the size of $A_0 + B_0$ (Theorem 2).
 
 All sets are finite, $\left\lvert A\right\rvert$ is the number of elements of $A$, and
 $\mathbb{Z}\_p$ is `ZMod p` for a prime $p$. Theorem numbers are those of the paper, and all names
-below are in the namespace `LargeSumsetsFromSubsets`. The results that the paper quotes from the
-same authors' [*Large sumsets from small subsets*](https://arxiv.org/abs/2204.07559) come from the
-Lean formalization
+below are in the namespace `LargeSumsetsFromMediumSizedSubsets`. The results that the paper quotes
+from the same authors' [*Large sumsets from small subsets*](https://arxiv.org/abs/2204.07559) come
+from the Lean formalization
 [LargeSumsetsFromSmallSubsets](https://github.com/gdahia/LargeSumsetsFromSmallSubsets), a dependency
 of this project.
 
@@ -46,15 +46,15 @@ $$\mathbb{E} \left\lvert A' + B'\right\rvert >
 where $A'$ and $B'$ are the sets of $c_1$ points of $A_0$ and $c_2$ points of $B_0$ chosen
 independently and uniformly at random, with repetition.
 
-[Challenge.lean](LargeSumsetsFromSubsetsPalomar/Challenge.lean) states these two theorems under the
-library names with a prime, with `sorry` placeholders, in terms of Mathlib alone.
-[Solution.lean](LargeSumsetsFromSubsetsPalomar/Solution.lean) proves each statement by the library
-theorem. The library and the solution contain no `sorry`, and the theorems depend on no axioms other
-than `propext`, `Classical.choice` and `Quot.sound`.
+[Challenge.lean](LargeSumsetsFromMediumSizedSubsetsPalomar/Challenge.lean) states these two theorems
+under the library names with a prime, with `sorry` placeholders, in terms of Mathlib alone.
+[Solution.lean](LargeSumsetsFromMediumSizedSubsetsPalomar/Solution.lean) proves each statement by
+the library theorem. The library and the solution contain no `sorry`, and the theorems depend on no
+axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Files
 
-| Files in `LargeSumsetsFromSubsets/` | Contents |
+| Files in `LargeSumsetsFromMediumSizedSubsets/` | Contents |
 | --- | --- |
 | `ArithmeticProgression/` | Arithmetic progressions and the intervals of `ZMod p` |
 | `ArithmeticRemoval.lean`, `ArithmeticRemoval/TripartiteGraph.lean` | Removal of the solutions of `a + b = c` in a set of small doubling, from the triangle removal lemma of Mathlib |
@@ -69,7 +69,7 @@ than `propext`, `Classical.choice` and `Quot.sound`.
 
 | Other files | Contents |
 | --- | --- |
-| `LargeSumsetsFromSubsetsPalomar/Challenge.lean`, `LargeSumsetsFromSubsetsPalomar/Solution.lean` | The statements with `sorry` and their proofs from the library |
+| `LargeSumsetsFromMediumSizedSubsetsPalomar/Challenge.lean`, `LargeSumsetsFromMediumSizedSubsetsPalomar/Solution.lean` | The statements with `sorry` and their proofs from the library |
 | `simplified_proof.tex` | A note on the proof of Theorem 1 from the results of the dependency |
 
 [formalization.yaml](formalization.yaml) records the sources, the differences from them, the scope,
@@ -80,8 +80,8 @@ and the use of AI coding agents.
 `Challenge.lean` imports only Mathlib, defines nothing, and states
 `exists_subset_card_eq_card_add_card_sub_one_le_card_add'` and
 `exists_forall_exists_subset_min_lt_expect_card_add'` with `sorry`. `comparator.json` names these
-two theorems, no definition holes, `LargeSumsetsFromSubsetsPalomar.Challenge` and
-`LargeSumsetsFromSubsetsPalomar.Solution` as the modules to compare, and `propext`,
+two theorems, no definition holes, `LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge` and
+`LargeSumsetsFromMediumSizedSubsetsPalomar.Solution` as the modules to compare, and `propext`,
 `Classical.choice` and `Quot.sound` as the permitted axioms.
 
 ## Build
