@@ -6,12 +6,13 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Algebra.BigOperators.Expect
-public import Mathlib.Algebra.Group.End
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Finset.Powerset
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.GroupTheory.GroupAction.SubMulAction.Combination
 import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Uniform random subsets and independent samples
@@ -22,25 +23,21 @@ Bollobás, Leader and Tiba sample `c` points of a set either independently or as
 The proofs rest on a symmetrization argument. The permutations of `A`, extended by the identity
 outside `A`, act on the subsets of `A`. For a family of random sets whose distribution is invariant
 under these permutations, the expectation of `g` is the expectation, over the size `j` of the random
-set, of the expectation of `g` over the `j`-subsets of `A`.
-
-## Main definitions
-
-* `LargeSumsetsFromSubsets.permExpect A g U`: the average of `g` over the images of `U` under the
-  permutations of `A`.
+set, of the expectation of `g` over the `j`-subsets of `A`. The expectation of `g` over the
+`k`-subsets of `A` is nondecreasing in `k`, so the set of values of `m` independent uniform samples
+is dominated by a uniform `m`-subset. A uniform `c`-subset of `A` meets a subset `A'` containing all
+but a `μ` proportion of `A` in a set dominating a uniform `m`-subset of `A'`, for `2 * m ≤ c`, up to
+the factor `1 - 2 * μ`.
 
 ## Main statements
 
-* `LargeSumsetsFromSubsets.expect_eq_expect_expect_powersetCard`: the symmetrization identity.
-* `LargeSumsetsFromSubsets.expect_powersetCard_mono`: the expectation of `g` over the `k`-subsets
-  of `A` is nondecreasing in `k`.
-* `LargeSumsetsFromSubsets.expect_image_le_expect_powersetCard`: the set of values of `m`
-  independent uniform samples is dominated by a uniform `m`-subset.
-* `LargeSumsetsFromSubsets.mul_expect_powersetCard_le_expect_powersetCard_inter`: a uniform
-  `c`-subset of `A` meets a subset `A'` containing all but a `μ` proportion of `A` in a set
-  dominating a uniform `m`-subset of `A'`, for `2 * m ≤ c`, up to the factor `1 - 2 * μ`.
 * `LargeSumsetsFromSubsets.mul_expect_card_add_le_expect_powersetCard`: the resulting comparison
   for sumsets of two samples.
+
+## Implementation notes
+
+The average `permExpect A g U` of `g` over the images of `U` under the permutations of `A` is
+private to this file, as are the intermediate statements above.
 -/
 
 public section
@@ -56,7 +53,7 @@ variable {α : Type*} [DecidableEq α] {A : Finset α} {g : Finset α → ℝ}
 
 /-- A permutation of `A'`, extended by the identity outside `A'`, maps subsets of a superset `A` of
 `A'` to subsets of `A`. -/
-lemma image_ofSubtype_subset {A' U : Finset α} (σ : Perm A') (hA' : A' ⊆ A) (hU : U ⊆ A) :
+private lemma image_ofSubtype_subset {A' U : Finset α} (σ : Perm A') (hA' : A' ⊆ A) (hU : U ⊆ A) :
     U.image (ofSubtype σ) ⊆ A := by
   rw [image_subset_iff]
   intro y hy
@@ -67,35 +64,35 @@ lemma image_ofSubtype_subset {A' U : Finset α} (σ : Perm A') (hA' : A' ⊆ A) 
 
 /-- A permutation of `A'`, extended by the identity outside `A'`, maps `k`-subsets of a superset `A`
 of `A'` to `k`-subsets of `A`. -/
-lemma image_ofSubtype_mem_powersetCard {A' U : Finset α} {k : ℕ} (σ : Perm A') (hA' : A' ⊆ A)
-    (hU : U ∈ powersetCard k A) : U.image (ofSubtype σ) ∈ powersetCard k A := by
+private lemma image_ofSubtype_mem_powersetCard {A' U : Finset α} {k : ℕ} (σ : Perm A')
+    (hA' : A' ⊆ A) (hU : U ∈ powersetCard k A) : U.image (ofSubtype σ) ∈ powersetCard k A := by
   obtain ⟨hUA, rfl⟩ := mem_powersetCard.1 hU
   exact mem_powersetCard.2 ⟨image_ofSubtype_subset σ hA' hUA,
     card_image_of_injective _ (ofSubtype σ).injective⟩
 
 /-- A permutation of `A`, extended by the identity outside `A`, maps `A` onto itself. -/
-lemma image_ofSubtype_self (σ : Perm A) : A.image (ofSubtype σ) = A :=
+private lemma image_ofSubtype_self (σ : Perm A) : A.image (ofSubtype σ) = A :=
   eq_of_subset_of_card_le (image_ofSubtype_subset σ subset_rfl subset_rfl)
     (card_image_of_injective _ (ofSubtype σ).injective).ge
 
 /-- Extending permutations of `A` by the identity outside `A` is compatible with composition. -/
-lemma image_image_ofSubtype (σ τ : Perm A) (U : Finset α) :
+private lemma image_image_ofSubtype (σ τ : Perm A) (U : Finset α) :
     (U.image (ofSubtype τ)).image (ofSubtype σ) = U.image (ofSubtype (σ * τ)) := by
   rw [image_image, map_mul, coe_mul]
 
 /-- The inverse of a permutation of `A` undoes its action on the subsets of `α`. -/
-lemma image_ofSubtype_inv_image_ofSubtype (σ : Perm A) (U : Finset α) :
+private lemma image_ofSubtype_inv_image_ofSubtype (σ : Perm A) (U : Finset α) :
     (U.image (ofSubtype σ)).image (ofSubtype σ⁻¹) = U := by
   rw [image_image_ofSubtype, inv_mul_cancel, map_one, coe_one, image_id]
 
 /-- A permutation of `A'`, extended by the identity outside `A'`, commutes with intersecting with
 `A'`. -/
-lemma image_ofSubtype_inter {A' : Finset α} (σ : Perm A') (U : Finset α) :
+private lemma image_ofSubtype_inter {A' : Finset α} (σ : Perm A') (U : Finset α) :
     (U ∩ A').image (ofSubtype σ) = U.image (ofSubtype σ) ∩ A' := by
   rw [image_inter _ _ (ofSubtype σ).injective, image_ofSubtype_self]
 
 /-- Two subsets of `A` of the same size are mapped to each other by a permutation of `A`. -/
-lemma exists_image_ofSubtype_eq {U V : Finset α} (hU : U ⊆ A) (hV : V ⊆ A) (h : #U = #V) :
+private lemma exists_image_ofSubtype_eq {U V : Finset α} (hU : U ⊆ A) (hV : V ⊆ A) (h : #U = #V) :
     ∃ τ : Perm A, U.image (ofSubtype τ) = V := by
   have := Set.powersetCard.isPretransitive (α := A) (n := #U)
   obtain ⟨τ, hτ⟩ := MulAction.exists_smul_eq (Perm A)
@@ -113,11 +110,11 @@ lemma exists_image_ofSubtype_eq {U V : Finset α} (hU : U ⊆ A) (hV : V ⊆ A) 
 
 /-- The average of `g` over the images of `U` under the permutations of `A`, extended by the
 identity outside `A`. -/
-noncomputable def permExpect (A : Finset α) (g : Finset α → ℝ) (U : Finset α) : ℝ :=
+private noncomputable def permExpect (A : Finset α) (g : Finset α → ℝ) (U : Finset α) : ℝ :=
   𝔼 σ : Perm A, g (U.image (ofSubtype σ))
 
 /-- `permExpect A g` is invariant under the permutations of `A`. -/
-lemma permExpect_image_ofSubtype (τ : Perm A) (U : Finset α) :
+private lemma permExpect_image_ofSubtype (τ : Perm A) (U : Finset α) :
     permExpect A g (U.image (ofSubtype τ)) = permExpect A g U := by
   unfold permExpect
   refine Fintype.expect_equiv (Equiv.mulRight τ) _ _ ?_
@@ -125,14 +122,14 @@ lemma permExpect_image_ofSubtype (τ : Perm A) (U : Finset α) :
   simp [image_image_ofSubtype]
 
 /-- `permExpect A g` takes the same value on subsets of `A` of the same size. -/
-lemma permExpect_eq_of_card_eq {U V : Finset α} (hU : U ⊆ A) (hV : V ⊆ A) (h : #U = #V) :
+private lemma permExpect_eq_of_card_eq {U V : Finset α} (hU : U ⊆ A) (hV : V ⊆ A) (h : #U = #V) :
     permExpect A g U = permExpect A g V := by
   obtain ⟨τ, rfl⟩ := exists_image_ofSubtype_eq hU hV h
   rw [permExpect_image_ofSubtype]
 
 /-- If the permutations of `A` act on a finite family `X` compatibly with a map `φ`, then the
 expectation of `g ∘ φ` over `X` equals that of `permExpect A g ∘ φ`. -/
-lemma expect_eq_expect_permExpect {ι : Type*} {X : Finset ι} (φ : ι → Finset α)
+private lemma expect_eq_expect_permExpect {ι : Type*} {X : Finset ι} (φ : ι → Finset α)
     (act : Perm A → ι → ι) (hX : ∀ σ, ∀ x ∈ X, act σ x ∈ X) (hinv : ∀ σ x, act σ⁻¹ (act σ x) = x)
     (hφ : ∀ σ, ∀ x ∈ X, φ (act σ x) = (φ x).image (ofSubtype σ)) :
     𝔼 x ∈ X, g (φ x) = 𝔼 x ∈ X, permExpect A g (φ x) := by
@@ -146,7 +143,7 @@ lemma expect_eq_expect_permExpect {ι : Type*} {X : Finset ι} (φ : ι → Fins
   simp [this]
 
 /-- The expectation of `g` over the `#U`-subsets of `A` equals `permExpect A g U`. -/
-lemma expect_powersetCard_eq_permExpect {U : Finset α} (hU : U ⊆ A) :
+private lemma expect_powersetCard_eq_permExpect {U : Finset α} (hU : U ⊆ A) :
     𝔼 T ∈ powersetCard #U A, g T = permExpect A g U := by
   rw [expect_eq_expect_permExpect (φ := fun T ↦ T) (fun σ T ↦ T.image (ofSubtype σ))
       (fun σ _ ↦ image_ofSubtype_mem_powersetCard σ subset_rfl)
@@ -160,7 +157,7 @@ lemma expect_powersetCard_eq_permExpect {U : Finset α} (hU : U ⊆ A) :
 /-- **Symmetrization.** If the permutations of `A` act on a finite family `X` compatibly with a map
 `φ` into the subsets of `A`, then the expectation of `g ∘ φ` over `X` equals the expectation over
 `x ∈ X` of the expectation of `g` over the subsets of `A` of the size of `φ x`. -/
-lemma expect_eq_expect_expect_powersetCard {ι : Type*} {X : Finset ι} (φ : ι → Finset α)
+private lemma expect_eq_expect_expect_powersetCard {ι : Type*} {X : Finset ι} (φ : ι → Finset α)
     (hφA : ∀ x ∈ X, φ x ⊆ A) (act : Perm A → ι → ι) (hX : ∀ σ, ∀ x ∈ X, act σ x ∈ X)
     (hinv : ∀ σ x, act σ⁻¹ (act σ x) = x)
     (hφ : ∀ σ, ∀ x ∈ X, φ (act σ x) = (φ x).image (ofSubtype σ)) :
@@ -175,7 +172,7 @@ lemma expect_eq_expect_expect_powersetCard {ι : Type*} {X : Finset ι} (φ : ι
 omit [DecidableEq α] in
 /-- The expectation of a monotone function over the `k`-subsets of `A` is nondecreasing in `k`, as
 long as `k ≤ #A`. -/
-lemma expect_powersetCard_mono (hg : Monotone g) {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ #A) :
+private lemma expect_powersetCard_mono (hg : Monotone g) {k l : ℕ} (hkl : k ≤ l) (hl : l ≤ #A) :
     𝔼 S ∈ powersetCard k A, g S ≤ 𝔼 T ∈ powersetCard l A, g T := by
   classical
   obtain ⟨V, hVA, rfl⟩ := exists_subset_card_eq hl
@@ -187,7 +184,7 @@ lemma expect_powersetCard_mono (hg : Monotone g) {k l : ℕ} (hkl : k ≤ l) (hl
 
 /-- The set of values of `m` independent uniform samples from `A` is dominated by a uniform
 `m`-subset of `A`. -/
-lemma expect_image_le_expect_powersetCard (hg : Monotone g) {m : ℕ} (hm : m ≤ #A) :
+private lemma expect_image_le_expect_powersetCard (hg : Monotone g) {m : ℕ} (hm : m ≤ #A) :
     𝔼 f : Fin m → A, g (univ.image fun i ↦ (f i : α)) ≤ 𝔼 S ∈ powersetCard m A, g S := by
   rw [expect_eq_expect_expect_powersetCard (fun f : Fin m → A ↦ univ.image fun i ↦ (f i : α))
     (fun f _ ↦ by simp [subset_iff]) (fun σ f i ↦ σ (f i)) (fun _ _ _ ↦ mem_univ _)
@@ -201,7 +198,7 @@ lemma expect_image_le_expect_powersetCard (hg : Monotone g) {m : ℕ} (hm : m �
 /-! ### Restriction to a large subset -/
 
 /-- The expected number of points of `D ⊆ A` in a uniform `c`-subset of `A` is `c * #D / #A`. -/
-lemma expect_card_inter_powersetCard {D : Finset α} (hD : D ⊆ A) {c : ℕ} (hc : c ≤ #A) :
+private lemma expect_card_inter_powersetCard {D : Finset α} (hD : D ⊆ A) {c : ℕ} (hc : c ≤ #A) :
     𝔼 S ∈ powersetCard c A, (#(S ∩ D) : ℝ) = c * #D / #A := by
   rcases Nat.eq_zero_or_pos c with rfl | hc₀
   · simp
@@ -216,7 +213,7 @@ lemma expect_card_inter_powersetCard {D : Finset α} (hD : D ⊆ A) {c : ℕ} (h
 
 /-- If a `c`-subset `S` of `A` meets `A'` in fewer than `m` points, where `2 * m ≤ c`, then at least
 `c / 2` points of `S` lie in `A \ A'`. -/
-lemma mul_one_sub_ite_le_two_mul_card_inter_sdiff (A' : Finset α) {S : Finset α} {c m : ℕ}
+private lemma mul_one_sub_ite_le_two_mul_card_inter_sdiff (A' : Finset α) {S : Finset α} {c m : ℕ}
     (hmc : 2 * m ≤ c) (hS : S ∈ powersetCard c A) :
     (c : ℝ) * (1 - if m ≤ #(S ∩ A') then 1 else 0) ≤ 2 * #(S ∩ (A \ A')) := by
   obtain ⟨hSA, rfl⟩ := mem_powersetCard.1 hS
@@ -229,7 +226,7 @@ lemma mul_one_sub_ite_le_two_mul_card_inter_sdiff (A' : Finset α) {S : Finset �
 /-- **Markov's inequality.** If `A'` contains all but a `μ` proportion of `A`, with `0 ≤ μ`, and
 `2 * m ≤ c ≤ #A`, then a uniform `c`-subset of `A` meets `A'` in at least `m` points with
 probability at least `1 - 2 * μ`. -/
-lemma one_sub_two_mul_le_expect_ite {A' : Finset α} {μ : ℝ} (hμ₀ : 0 ≤ μ)
+private lemma one_sub_two_mul_le_expect_ite {A' : Finset α} {μ : ℝ} (hμ₀ : 0 ≤ μ)
     (hμ : #(A \ A') ≤ μ * #A) {c m : ℕ} (hmc : 2 * m ≤ c) (hc : c ≤ #A) :
     1 - 2 * μ ≤ 𝔼 S ∈ powersetCard c A, if m ≤ #(S ∩ A') then (1 : ℝ) else 0 := by
   have hne : (powersetCard c A).Nonempty := powersetCard_nonempty.2 hc
@@ -247,7 +244,7 @@ lemma one_sub_two_mul_le_expect_ite {A' : Finset α} {μ : ℝ} (hμ₀ : 0 ≤ 
 /-- If `A'` contains all but a `μ` proportion of `A`, with `0 ≤ μ`, and `2 * m ≤ c ≤ #A`, then a
 uniform `c`-subset of `A` meets `A'` in a set dominating a uniform `m`-subset of `A'`, up to the
 factor `1 - 2 * μ`. -/
-lemma mul_expect_powersetCard_le_expect_powersetCard_inter (hg : Monotone g)
+private lemma mul_expect_powersetCard_le_expect_powersetCard_inter (hg : Monotone g)
     (hg₀ : ∀ S, 0 ≤ g S) {A' : Finset α} (hA' : A' ⊆ A) {μ : ℝ} (hμ₀ : 0 ≤ μ)
     (hμ : #(A \ A') ≤ μ * #A) {c m : ℕ} (hmc : 2 * m ≤ c) (hc : c ≤ #A) :
     (1 - 2 * μ) * 𝔼 T ∈ powersetCard m A', g T ≤ 𝔼 S ∈ powersetCard c A, g (S ∩ A') := by
@@ -267,7 +264,7 @@ lemma mul_expect_powersetCard_le_expect_powersetCard_inter (hg : Monotone g)
 /-- If `A'` contains all but a `μ` proportion of `A`, with `0 ≤ μ ≤ 1 / 2`, `2 * m ≤ c ≤ #A` and
 `m ≤ #A'`, then a uniform `c`-subset of `A` dominates the set of values of `m` independent uniform
 samples from `A'`, up to the factor `1 - 2 * μ`. -/
-lemma mul_expect_image_le_expect_powersetCard (hg : Monotone g) (hg₀ : ∀ S, 0 ≤ g S)
+private lemma mul_expect_image_le_expect_powersetCard (hg : Monotone g) (hg₀ : ∀ S, 0 ≤ g S)
     {A' : Finset α} (hA' : A' ⊆ A) {μ : ℝ} (hμ₀ : 0 ≤ μ) (hμ : μ ≤ 1 / 2)
     (hAA' : #(A \ A') ≤ μ * #A) {c m : ℕ} (hmc : 2 * m ≤ c) (hc : c ≤ #A) (hm : m ≤ #A') :
     (1 - 2 * μ) * 𝔼 f : Fin m → A', g (univ.image fun i ↦ (f i : α)) ≤

@@ -12,6 +12,7 @@ import LargeSumsetsFromSubsets.CauchyDavenportBound.IntervalCovering
 import LargeSumsetsFromSubsets.CauchyDavenportBound.Stickout
 import Mathlib.Data.Nat.Cast.Order.Field
 import Mathlib.Tactic.Rify
+import Mathlib.Tactic.Lemma
 
 /-!
 # The far parts
@@ -27,16 +28,13 @@ subsets of `A \ I` and `B` with `#(A \ I)` sums outside `I₂ + J₂` and outsid
 
 * `block v l i`: the `i`-th block `arithProg (v + i * l) 1 l` of length `l` of an interval
   starting at `v`.
-* `goodPoints X T v l i`: the points `x` of `X` such that `x + block v l i` avoids `T`.
 
 ## Main statements
 
-* `exists_card_eq_disjoint_add_of_disjoint`: Lemma 12 and Corollary 11 for a set `X` far from an
-  interval `I` and a set `Y` dense in an interval `J`.
 * `exists_card_eq_card_sdiff_add_card_sdiff_disjoint`: the far parts in the setting of Lemma 9.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped BigOperators Pointwise symmDiff
@@ -49,21 +47,21 @@ variable {p : ℕ}
 def block (v : ZMod p) (l i : ℕ) : Finset (ZMod p) := arithProg (v + (i * l : ℕ)) 1 l
 
 /-- The points `x` of `X` whose translate `x + block v l i` avoids `T`. -/
-def goodPoints (X T : Finset (ZMod p)) (v : ZMod p) (l i : ℕ) : Finset (ZMod p) :=
+private def goodPoints (X T : Finset (ZMod p)) (v : ZMod p) (l i : ℕ) : Finset (ZMod p) :=
   X.filter fun x ↦ Disjoint ((block v l i).image (x + ·)) T
 
 /-- The good points of `X` lie in `X`. -/
-lemma goodPoints_subset {X : Finset (ZMod p)} (T : Finset (ZMod p)) (v : ZMod p) (l i : ℕ) :
+private lemma goodPoints_subset {X : Finset (ZMod p)} (T : Finset (ZMod p)) (v : ZMod p) (l i : ℕ) :
     goodPoints X T v l i ⊆ X :=
   filter_subset _ _
 
 /-- There are at most `#X` good points of `X`. -/
-lemma card_goodPoints_le {X : Finset (ZMod p)} (T : Finset (ZMod p)) (v : ZMod p) (l i : ℕ) :
-    #(goodPoints X T v l i) ≤ #X :=
+private lemma card_goodPoints_le {X : Finset (ZMod p)} (T : Finset (ZMod p)) (v : ZMod p)
+    (l i : ℕ) : #(goodPoints X T v l i) ≤ #X :=
   card_le_card (goodPoints_subset T v l i)
 
 /-- The sums of good points of `X` for the `i`-th block and points of this block avoid `T`. -/
-lemma disjoint_add_of_subset_goodPoints {X X' Y' T : Finset (ZMod p)} {v : ZMod p} {l i : ℕ}
+private lemma disjoint_add_of_subset_goodPoints {X X' Y' T : Finset (ZMod p)} {v : ZMod p} {l i : ℕ}
     (hX' : X' ⊆ goodPoints X T v l i) (hY' : Y' ⊆ block v l i) : Disjoint (X' + Y') T := by
   rw [disjoint_left]
   intro z hz
@@ -72,17 +70,17 @@ lemma disjoint_add_of_subset_goodPoints {X X' Y' T : Finset (ZMod p)} {v : ZMod 
   exact disjoint_left.1 hxT (mem_image_of_mem _ (hY' hy))
 
 /-- A block of length `l ≤ p` has `l` elements. -/
-lemma card_block (v : ZMod p) {l : ℕ} (i : ℕ) (hl : l ≤ p) : #(block v l i) = l :=
+private lemma card_block (v : ZMod p) {l : ℕ} (i : ℕ) (hl : l ≤ p) : #(block v l i) = l :=
   card_arithProg_one _ hl
 
 /-- The `i`-th block of length `l` of `arithProg v 1 n` lies in it when `i < n / l`. -/
-lemma block_subset_arithProg (v : ZMod p) {l n i : ℕ} (hi : i < n / l) :
+private lemma block_subset_arithProg (v : ZMod p) {l n i : ℕ} (hi : i < n / l) :
     block v l i ⊆ arithProg v 1 n :=
   arithProg_add_natCast_subset v (by nlinarith [Nat.div_mul_le_self n l])
 
 /-- If `Y` misses at most `l - t` points of `arithProg v 1 n`, then it meets each block of length
 `l` of this interval in at least `t` points. -/
-lemma le_card_inter_block {v : ZMod p} {Y : Finset (ZMod p)} {n l t i : ℕ} (hlp : l ≤ p)
+private lemma le_card_inter_block {v : ZMod p} {Y : Finset (ZMod p)} {n l t i : ℕ} (hlp : l ≤ p)
     (hi : i < n / l) (ht : t + #(arithProg v 1 n \ Y) ≤ l) : t ≤ #(Y ∩ block v l i) := by
   rw [inter_comm]
   linarith [card_inter_add_card_sdiff (block v l i) Y, card_block v i hlp (l := l),
@@ -90,8 +88,8 @@ lemma le_card_inter_block {v : ZMod p} {Y : Finset (ZMod p)} {n l t i : ℕ} (hl
 
 /-- If `X` avoids the points within `L` of `arithProg u 1 m`, then each point of `X` is a good point
 for some block of `arithProg v 1 n`, so `#X` is at most the total number of good points. -/
-lemma card_le_sum_card_goodPoints [NeZero p] {u v : ZMod p} {m n L l : ℕ} (hmnL : m + n + L ≤ p)
-    (hl : 1 ≤ l) (hln : 2 * l ≤ n) (hlL : 2 * l ≤ L) {X : Finset (ZMod p)}
+private lemma card_le_sum_card_goodPoints [NeZero p] {u v : ZMod p} {m n L l : ℕ}
+    (hmnL : m + n + L ≤ p) (hl : 1 ≤ l) (hln : 2 * l ≤ n) (hlL : 2 * l ≤ L) {X : Finset (ZMod p)}
     (hX : Disjoint X (arithProg (u - L) 1 (m + 2 * L))) :
     #X ≤ ∑ i ∈ range (n / l), #(goodPoints X (arithProg u 1 m + arithProg v 1 n) v l i) := by
   grw [← card_biUnion_le]
@@ -102,7 +100,7 @@ lemma card_le_sum_card_goodPoints [NeZero p] {u v : ZMod p} {m n L l : ℕ} (hmn
   exact mem_biUnion.2 ⟨i, mem_range.2 hi, mem_filter.2 ⟨hx, hdisj⟩⟩
 
 /-- If `a ≤ M`, `16 ≤ b` and `16 * M ≤ c * b`, then `16 * a ≤ min c a * b`. -/
-lemma sixteen_mul_le_min_mul {a b c M : ℕ} (ha : a ≤ M) (hb : 16 ≤ b) (h : 16 * M ≤ c * b) :
+private lemma sixteen_mul_le_min_mul {a b c M : ℕ} (ha : a ≤ M) (hb : 16 ≤ b) (h : 16 * M ≤ c * b) :
     16 * a ≤ min c a * b := by
   rw [min_def]
   split_ifs <;> nlinarith
@@ -112,7 +110,7 @@ lemma sixteen_mul_le_min_mul {a b c M : ℕ} (ha : a ≤ M) (hb : 16 ≤ b) (h :
 every block of length `l` of `J` meet `Y` in at least `t` points. If `t` is large compared with
 `X` and `W`, then some `X' ⊆ X` and `Y' ⊆ Y` with at most `N * cX` and `N * cY` elements, where
 `n / l ≤ N`, have `#X` sums outside `W` and outside `I + J`. -/
-lemma exists_card_eq_disjoint_add_of_disjoint [NeZero p] {u v : ZMod p} {m n L l : ℕ}
+private lemma exists_card_eq_disjoint_add_of_disjoint [NeZero p] {u v : ZMod p} {m n L l : ℕ}
     (hmnL : m + n + L ≤ p) (hl : 1 ≤ l) (hln : 2 * l ≤ n) (hlL : 2 * l ≤ L)
     {X Y W : Finset (ZMod p)} (hX : Disjoint X (arithProg (u - L) 1 (m + 2 * L))) {cX cY t N : ℕ}
     (ht : t + #(arithProg v 1 n \ Y) ≤ l) (h16 : 16 ≤ min cY t) (hc : 16 * #X ≤ cX * min cY t)
@@ -162,7 +160,7 @@ lemma exists_card_eq_disjoint_add_of_disjoint [NeZero p] {u v : ZMod p} {m n L l
 have at most `e ≤ 2 * δ` elements in total. Then the blocks of length `⌊β * μ / 48⌋₊` of `J₂` give
 some `X ⊆ A \ I` and `Y ⊆ B` with at most `⌈192 / (α * β)⌉₊ * c₁` and `⌈192 / (α * β)⌉₊ * c₂`
 elements and with `#(A \ I)` sums outside `W` and outside `I₂ + J₂`. -/
-lemma exists_card_eq_card_sdiff_disjoint (hp : p.Prime) {α β δ μ K : ℝ} (hα : 0 < α)
+private lemma exists_card_eq_card_sdiff_disjoint (hp : p.Prime) {α β δ μ K : ℝ} (hα : 0 < α)
     (hα₁ : α ≤ 1) (hβ : 0 < β) (hβ₁ : β ≤ 1) {A B W : Finset (ZMod p)} (hμB : μ ≤ #B)
     (hαB : α * #B ≤ μ) (hμp : μ ≤ p) (hKμ : K ≤ μ) (hK : 6400 ≤ α * β * K)
     (hδ : 2 ^ 12 * δ ≤ β * μ) {s r : ZMod p} {a₁ a₂ a₃ b₁ b₂ : ℕ} (hL₁ : ⌊β * p / 8⌋₊ ≤ a₁)

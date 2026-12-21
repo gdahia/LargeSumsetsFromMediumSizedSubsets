@@ -9,6 +9,7 @@ public import LargeSumsetsFromSubsets.ArithmeticProgression.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import LargeSumsetsFromSubsets.CauchyDavenportBound.NearIntervals
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Tactic.Lemma
 
 /-!
 # Dilation of sets near arithmetic progressions
@@ -24,7 +25,7 @@ common difference to the case of sets near intervals.
   progressions with the same common difference.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise symmDiff
@@ -34,7 +35,7 @@ namespace LargeSumsetsFromSubsets
 variable {p : ℕ}
 
 /-- Large sumsets of small subsets can be pulled back along the multiplication by a unit. -/
-lemma exists_card_add_of_image_mul (hp : p.Prime) {u : ZMod p} (hu : u ≠ 0)
+private lemma exists_card_add_of_image_mul (hp : p.Prime) {u : ZMod p} (hu : u ≠ 0)
     {A B : Finset (ZMod p)} {k₁ k₂ : ℕ}
     (h : ∃ A' ⊆ A.image (u * ·), ∃ B' ⊆ B.image (u * ·), #A' ≤ k₁ ∧ #B' ≤ k₂ ∧
       #(A.image (u * ·)) + #(B.image (u * ·)) - 1 ≤ #(A' + B')) :
@@ -50,7 +51,7 @@ lemma exists_card_add_of_image_mul (hp : p.Prime) {u : ZMod p} (hu : u ≠ 0)
 
 /-- Multiplication by the inverse of `d ≠ 0` maps a set close to an arithmetic progression of
 common difference `d` to a set equally close to an interval. -/
-lemma card_image_mul_symmDiff_arithProg (hp : p.Prime) {d : ZMod p} (hd : d ≠ 0)
+private lemma card_image_mul_symmDiff_arithProg (hp : p.Prime) {d : ZMod p} (hd : d ≠ 0)
     (A : Finset (ZMod p)) (a : ZMod p) (m : ℕ) :
     #(A.image (d⁻¹ * ·) ∆ arithProg (d⁻¹ * a) 1 m) = #(A ∆ arithProg a d m) := by
   have := Fact.mk hp

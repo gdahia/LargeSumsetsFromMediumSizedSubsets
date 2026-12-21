@@ -10,6 +10,7 @@ public import Mathlib.Basic.Real.Basic
 import LargeSumsetsFromSubsets.CauchyDavenportBound.IntervalCovering
 import LargeSumsetsFromSubsets.CauchyDavenportBound.IntervalEnds
 import Mathlib.Tactic.Rify
+import Mathlib.Tactic.Lemma
 
 /-!
 # Consecutive intervals of `ZMod p`
@@ -28,7 +29,7 @@ of a set in them, and the disjointness of the sumsets `I₁ + J₁`, `I₂ + J�
   disjoint.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise symmDiff
@@ -46,8 +47,8 @@ lemma arithProg_add_natCast_subset (a : ZMod p) {k n N : ℕ} (h : k + n ≤ N) 
 
 /-- The intervals `arithProg x 1 m` and `arithProg y 1 n` are disjoint when `y = x + k` with
 `m ≤ k` and `k + n ≤ p`. -/
-lemma disjoint_arithProg_one_of_eq_add {x y : ZMod p} {k m n : ℕ} (hmk : m ≤ k) (h : k + n ≤ p)
-    (hy : y = x + k) : Disjoint (arithProg x 1 m) (arithProg y 1 n) := by
+private lemma disjoint_arithProg_one_of_eq_add {x y : ZMod p} {k m n : ℕ} (hmk : m ≤ k)
+    (h : k + n ≤ p) (hy : y = x + k) : Disjoint (arithProg x 1 m) (arithProg y 1 n) := by
   subst hy
   exact (disjoint_arithProg_one x h).mono_left (arithProg_mono _ _ hmk)
 
@@ -71,7 +72,7 @@ lemma abs_card_sub_le_of_card_symmDiff_le {A : Finset (ZMod p)} {x : ZMod p} {m 
   constructor <;> linarith
 
 /-- The sizes of the parts of `A` in three consecutive intervals of `ZMod p` and outside them. -/
-lemma card_eq_card_sdiff_add_card_inter (A : Finset (ZMod p)) (s : ZMod p) {a₁ a₂ a₃ : ℕ}
+private lemma card_eq_card_sdiff_add_card_inter (A : Finset (ZMod p)) (s : ZMod p) {a₁ a₂ a₃ : ℕ}
     (h : a₁ + a₂ + a₃ ≤ p) :
     #A = #(A \ arithProg s 1 (a₁ + a₂ + a₃)) + #(A ∩ arithProg s 1 a₁) +
       #(A ∩ arithProg (s + a₁) 1 a₂) + #(A ∩ arithProg (s + (a₁ + a₂ : ℕ)) 1 a₃) := by

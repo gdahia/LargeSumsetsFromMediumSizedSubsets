@@ -12,6 +12,9 @@ import LargeSumsetsFromSmallSubsets.NearCauchyDavenport
 import LargeSumsetsFromSubsets.AddCommGroup
 import LargeSumsetsFromSubsets.SubsetSampling
 import Mathlib.Tactic.NormNum.GCD
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Sets in `ZMod p` whose sampled sumsets are small
@@ -180,7 +183,7 @@ section Finset
 variable {ι : Type*} [DecidableEq ι] {s t u : Finset ι}
 
 /-- If `u ⊆ s` and `u ⊆ t`, then `s ∆ t` has at most `#(s \ u) + #(t \ u)` elements. -/
-lemma card_symmDiff_le_card_sdiff_add_card_sdiff (hs : u ⊆ s) (ht : u ⊆ t) :
+private lemma card_symmDiff_le_card_sdiff_add_card_sdiff (hs : u ⊆ s) (ht : u ⊆ t) :
     #(s ∆ t) ≤ #(s \ u) + #(t \ u) := by
   grw [symmDiff_triangle s u t, card_union_le, symmDiff_of_ge hs, symmDiff_of_le ht]
 

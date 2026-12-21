@@ -6,6 +6,8 @@ Authors: Gabriel Dahia
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Tripartite
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The tripartite graph of the equation `a + b = c`
@@ -39,7 +41,7 @@ uncolored triangle removal lemma suffices, with no need for a directed or colore
   triangle indices per solution of `a + b = c`.
 -/
 
-@[expose] public section
+public section
 
 open Finset SimpleGraph SimpleGraph.TripartiteFromTriangles Sum3
 

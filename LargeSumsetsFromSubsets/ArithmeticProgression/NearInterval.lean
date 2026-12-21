@@ -13,6 +13,8 @@ import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Arithmetic progressions close to an interval
@@ -34,7 +36,7 @@ gives `|δ| = 1`, and the progression is an interval.
   to an interval is an interval.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -48,7 +50,7 @@ private lemma card_arithProg_inter_le_card_filter {G : Type*} [AddCommMonoid G] 
 
 /-- A set of indices below `n` with more than `(n + k) / 2` elements contains two indices at
 distance `k`. -/
-lemma exists_mem_add_mem_of_add_lt {T : Finset ℕ} {n k : ℕ} (hT : T ⊆ range n)
+private lemma exists_mem_add_mem_of_add_lt {T : Finset ℕ} {n k : ℕ} (hT : T ⊆ range n)
     (hk : k + n < 2 * #T) : ∃ i ∈ T, i + k ∈ T := by
   obtain ⟨j, hj⟩ := inter_nonempty_of_card_lt_card_add_card (s := range (n + k)) (t := T)
     (u := T.image (· + k)) (hT.trans (range_subset_range.2 (by grind)))
@@ -64,8 +66,8 @@ variable {p : ℕ}
 
 /-- The difference of two points of an interval of length `L` is the cast of an integer of absolute
 value less than `L`. -/
-lemma exists_intCast_eq_sub_of_mem_arithProg_one {q x y : ZMod p} {L : ℕ} (hx : x ∈ arithProg q 1 L)
-    (hy : y ∈ arithProg q 1 L) : ∃ s : ℤ, |s| < L ∧ y - x = s := by
+private lemma exists_intCast_eq_sub_of_mem_arithProg_one {q x y : ZMod p} {L : ℕ}
+    (hx : x ∈ arithProg q 1 L) (hy : y ∈ arithProg q 1 L) : ∃ s : ℤ, |s| < L ∧ y - x = s := by
   rw [mem_arithProg] at hx hy
   obtain ⟨i, hi, rfl⟩ := hx
   obtain ⟨j, hj, rfl⟩ := hy
@@ -74,8 +76,8 @@ lemma exists_intCast_eq_sub_of_mem_arithProg_one {q x y : ZMod p} {L : ℕ} (hx 
 /-- If `|δ| < L` and every multiple `k • (δ : ZMod p)` with `k ≤ K` is the cast of an integer of
 absolute value less than `L`, then `|k * δ| < L` for all `k ≤ K`: the integers `k * δ` cannot jump
 over the gaps between the copies of `(-L, L)`. -/
-lemma abs_mul_lt_of_forall_exists_intCast_eq {δ : ℤ} {L K : ℕ} (hLp : 3 * L ≤ p) (hδL : |δ| < L)
-    (h : ∀ k ≤ K, ∃ s : ℤ, |s| < L ∧ k • (δ : ZMod p) = s) {k : ℕ} (hk : k ≤ K) :
+private lemma abs_mul_lt_of_forall_exists_intCast_eq {δ : ℤ} {L K : ℕ} (hLp : 3 * L ≤ p)
+    (hδL : |δ| < L) (h : ∀ k ≤ K, ∃ s : ℤ, |s| < L ∧ k • (δ : ZMod p) = s) {k : ℕ} (hk : k ≤ K) :
     |k * δ| < L := by
   induction k with
   | zero => simpa using hδL.trans_le' (abs_nonneg δ)
@@ -91,8 +93,9 @@ lemma abs_mul_lt_of_forall_exists_intCast_eq {δ : ℤ} {L K : ℕ} (hLp : 3 * L
 
 /-- If `d ≠ 0` and every multiple `k • d` with `k ≤ K` is the cast of an integer of absolute value
 less than `L`, where `0 < L ≤ 2 * K`, then `d = 1` or `d = -1`. -/
-lemma eq_one_or_eq_neg_one_of_forall_exists_intCast_eq {d : ZMod p} {L K : ℕ} (hL : 0 < L)
-    (hLp : 3 * L ≤ p) (hLK : L ≤ 2 * K) (hd : d ≠ 0) (h : ∀ k ≤ K, ∃ s : ℤ, |s| < L ∧ k • d = s) :
+private lemma eq_one_or_eq_neg_one_of_forall_exists_intCast_eq {d : ZMod p} {L K : ℕ}
+    (hL : 0 < L) (hLp : 3 * L ≤ p) (hLK : L ≤ 2 * K) (hd : d ≠ 0)
+    (h : ∀ k ≤ K, ∃ s : ℤ, |s| < L ∧ k • d = s) :
     d = 1 ∨ d = -1 := by
   obtain ⟨δ, hδL, hδ⟩ := h 1 (by grind)
   obtain rfl : d = δ := by simpa using hδ
@@ -107,7 +110,7 @@ lemma eq_one_or_eq_neg_one_of_forall_exists_intCast_eq {d : ZMod p} {L K : ℕ} 
 
 /-- If more than `(n + k) / 2` terms of `arithProg a d n` lie in an interval of length `L`, then
 `k • d` is the cast of an integer of absolute value less than `L`. -/
-lemma exists_intCast_eq_nsmul_of_add_lt_card_inter {a d q : ZMod p} {n L k : ℕ}
+private lemma exists_intCast_eq_nsmul_of_add_lt_card_inter {a d q : ZMod p} {n L k : ℕ}
     (hk : k + n < 2 * #(arithProg a d n ∩ arithProg q 1 L)) : ∃ s : ℤ, |s| < L ∧ k • d = s := by
   obtain ⟨i, hi, hik⟩ := exists_mem_add_mem_of_add_lt (k := k)
     (filter_subset (fun i ↦ a + i • d ∈ arithProg q 1 L) (range n))
@@ -133,7 +136,7 @@ private lemma card_arithProg_of_le (hp : p.Prime) (a : ZMod p) {d : ZMod p} {m :
 
 /-- In `ZMod p` with `p` prime, a progression of nonzero common difference with fewer than `p`
 elements has as many elements as terms. -/
-lemma card_arithProg_eq_of_card_lt (hp : p.Prime) {a d : ZMod p} {n : ℕ} (hd : d ≠ 0)
+private lemma card_arithProg_eq_of_card_lt (hp : p.Prime) {a d : ZMod p} {n : ℕ} (hd : d ≠ 0)
     (hn : #(arithProg a d n) < p) : #(arithProg a d n) = n := by
   refine card_arithProg_of_le hp a hd ?_
   by_contra! hpn

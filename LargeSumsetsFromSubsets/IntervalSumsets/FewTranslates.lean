@@ -5,8 +5,6 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import LargeSumsetsFromSmallSubsets.NearCauchyDavenport.Progression
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Int.Interval
 
 import LargeSumsetsFromSmallSubsets.FewTranslates.NearInterval
@@ -14,6 +12,10 @@ import LargeSumsetsFromSubsets.ArithmeticProgression.Basic
 import Mathlib.Algebra.Group.Pointwise.Finset.Interval
 import Mathlib.Combinatorics.Additive.CauchyDavenport
 import Mathlib.Tactic.Rify
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Few translates of a set close to an interval of integers
@@ -38,13 +40,12 @@ intervals of integers by embedding a bounded window of `ℤ` into `ZMod q` for a
 
 ## Main statements
 
-* `exists_subset_card_le_add_le_card_add_of_card_sdiff_le_int`: the form of Theorem 31 proved in
-  `LargeSumsetsFromSmallSubsets`, for intervals of integers.
 * `exists_fewTranslatesInt`: there is `γ > 0` such that for every `α > 0` some `c` satisfies
-  `FewTranslatesInt γ α c`.
+  `FewTranslatesInt γ α c`. The proof transfers the form of Theorem 31 proved in
+  `LargeSumsetsFromSmallSubsets` to intervals of integers.
 -/
 
-@[expose] public section
+public section
 
 open Finset LargeSumsetsFromSmallSubsets
 open scoped Pointwise symmDiff
@@ -55,7 +56,7 @@ namespace LargeSumsetsFromSubsets
 
 /-- The cast `ℤ → ZMod q` is injective on every set inside an integer interval of length at most
 `q`. -/
-lemma injOn_intCast_of_subset_Ico {q : ℕ} {a b : ℤ} {s : Finset ℤ} (hs : s ⊆ Ico a b)
+private lemma injOn_intCast_of_subset_Ico {q : ℕ} {a b : ℤ} {s : Finset ℤ} (hs : s ⊆ Ico a b)
     (hb : b ≤ a + q) : Set.InjOn (Int.cast : ℤ → ZMod q) s := by
   intro u hu v hv huv
   rw [ZMod.intCast_eq_intCast_iff_dvd_sub] at huv
@@ -65,7 +66,7 @@ lemma injOn_intCast_of_subset_Ico {q : ℕ} {a b : ℤ} {s : Finset ℤ} (hs : s
 
 /-- The cast to `ZMod q` maps the integer interval `Ico a (a + n)` onto the interval of `ZMod q`
 with `n` points starting at `a`. -/
-lemma image_intCast_Ico (q : ℕ) (a : ℤ) (n : ℕ) :
+private lemma image_intCast_Ico (q : ℕ) (a : ℤ) (n : ℕ) :
     (Ico a (a + n)).image (Int.cast : ℤ → ZMod q) =
       (range n).image (fun i : ℕ ↦ (a : ZMod q) + i) := by
   ext z
@@ -80,13 +81,13 @@ lemma image_intCast_Ico (q : ℕ) (a : ℤ) (n : ℕ) :
 
 /-- The cast to `ZMod q` maps `Ico a (a + n)` onto the progression of difference `1` of
 `LargeSumsetsFromSmallSubsets` starting at `a`. -/
-lemma image_intCast_Ico_eq_arithProg (q : ℕ) (a : ℤ) (n : ℕ) :
+private lemma image_intCast_Ico_eq_arithProg (q : ℕ) (a : ℤ) (n : ℕ) :
     (Ico a (a + n)).image (Int.cast : ℤ → ZMod q) =
       LargeSumsetsFromSmallSubsets.NearCauchyDavenport.arithProg (a : ZMod q) 1 n := by
   rw [nearCauchyDavenport_arithProg_eq, arithProg_one_eq_image_range, image_intCast_Ico]
 
 /-- The image of `s \ t` under a map injective on `s ∪ t` is the difference of the images. -/
-lemma image_sdiff_of_injOn_union {α β : Type*} [DecidableEq α] [DecidableEq β] {f : α → β}
+private lemma image_sdiff_of_injOn_union {α β : Type*} [DecidableEq α] [DecidableEq β] {f : α → β}
     {s t : Finset α} (hf : Set.InjOn f ↑(s ∪ t)) :
     (s \ t).image f = s.image f \ t.image f := by
   simp only [Set.InjOn, coe_union, Set.mem_union, mem_coe] at hf
@@ -95,15 +96,15 @@ lemma image_sdiff_of_injOn_union {α β : Type*} [DecidableEq α] [DecidableEq �
   grind
 
 /-- A map injective on `s ∪ t` preserves the size of `s \ t`. -/
-lemma card_image_sdiff_image_of_injOn {α β : Type*} [DecidableEq α] [DecidableEq β] {f : α → β}
-    {s t : Finset α} (hf : Set.InjOn f ↑(s ∪ t)) :
+private lemma card_image_sdiff_image_of_injOn {α β : Type*} [DecidableEq α] [DecidableEq β]
+    {f : α → β} {s t : Finset α} (hf : Set.InjOn f ↑(s ∪ t)) :
     #(s.image f \ t.image f) = #(s \ t) := by
   rw [← image_sdiff_of_injOn_union hf,
     card_image_of_injOn (hf.mono (coe_subset.2 (sdiff_subset.trans subset_union_left)))]
 
 /-- If the cast to `ZMod q` is injective on `s ∪ Ico a (a + n)`, the image of `s` misses as many
 points of the interval of `ZMod q` starting at `a` as `s` misses of `Ico a (a + n)`. -/
-lemma card_arithProg_sdiff_image_intCast {q : ℕ} {a : ℤ} {n : ℕ} {s : Finset ℤ}
+private lemma card_arithProg_sdiff_image_intCast {q : ℕ} {a : ℤ} {n : ℕ} {s : Finset ℤ}
     (h : Set.InjOn (Int.cast : ℤ → ZMod q) ↑(s ∪ Ico a (a + n))) :
     #(NearCauchyDavenport.arithProg (a : ZMod q) 1 n \ s.image Int.cast) =
       #(Ico a (a + n) \ s) := by
@@ -111,14 +112,14 @@ lemma card_arithProg_sdiff_image_intCast {q : ℕ} {a : ℤ} {n : ℕ} {s : Fins
 
 /-- If the cast to `ZMod q` is injective on `s ∪ Ico a (a + n)`, the image of `s` has as many points
 outside the interval of `ZMod q` starting at `a` as `s` has outside `Ico a (a + n)`. -/
-lemma card_image_intCast_sdiff_arithProg {q : ℕ} {a : ℤ} {n : ℕ} {s : Finset ℤ}
+private lemma card_image_intCast_sdiff_arithProg {q : ℕ} {a : ℤ} {n : ℕ} {s : Finset ℤ}
     (h : Set.InjOn (Int.cast : ℤ → ZMod q) ↑(s ∪ Ico a (a + n))) :
     #(s.image Int.cast \ NearCauchyDavenport.arithProg (a : ZMod q) 1 n) =
       #(s \ Ico a (a + n)) := by
   rw [← image_intCast_Ico_eq_arithProg, card_image_sdiff_image_of_injOn h]
 
 /-- The cast to `ZMod q`, injective on `s + t`, preserves the size of the sumset `s + t`. -/
-lemma card_image_intCast_add_image_intCast {q : ℕ} {s t : Finset ℤ}
+private lemma card_image_intCast_add_image_intCast {q : ℕ} {s t : Finset ℤ}
     (h : Set.InjOn (Int.cast : ℤ → ZMod q) ↑(s + t)) :
     #(s.image (Int.cast : ℤ → ZMod q) + t.image Int.cast) = #(s + t) := by
   rw [← card_image_of_injOn h]
@@ -127,12 +128,12 @@ lemma card_image_intCast_add_image_intCast {q : ℕ} {s t : Finset ℤ}
 /-! ### Sets close to intervals of integers -/
 
 /-- A set differs from `t` in at least as many points as it has outside `t`. -/
-lemma card_sdiff_le_card_symmDiff {α : Type*} [DecidableEq α] (s t : Finset α) :
+private lemma card_sdiff_le_card_symmDiff {α : Type*} [DecidableEq α] (s t : Finset α) :
     #(s \ t) ≤ #(s ∆ t) :=
   card_le_card (le_sup_left.trans_eq (symmDiff_def s t).symm)
 
 /-- If `s` and `t` differ in at most `c` points, each has at most `c` points outside the other. -/
-lemma card_sdiff_le_and_card_sdiff_le_of_card_symmDiff_le {α : Type*} [DecidableEq α]
+private lemma card_sdiff_le_and_card_sdiff_le_of_card_symmDiff_le {α : Type*} [DecidableEq α]
     {s t : Finset α} {c : ℝ} (h : #(s ∆ t) ≤ c) : #(s \ t) ≤ c ∧ #(t \ s) ≤ c := by
   rw [symmDiff_def] at h
   exact ⟨by grw [← h, ← subset_union_left], by grw [← h, ← subset_union_right]⟩
@@ -155,8 +156,8 @@ lemma card_Ico_sdiff_add_card {a : ℤ} {m : ℕ} {X : Finset ℤ} (hX : X ⊆ I
 `A \ Ico x (x + m)` have at most `δ * μ` elements, `Ico y (y + n) \ B` at most `5 * δ * μ`,
 `m ≤ #A + δ * μ` and `n ≤ #B + 5 * δ * μ`. Then some `F ⊆ B` with at most
 `⌈64 / α⌉₊ ^ 2 + 2 * ⌈64 / α⌉₊ + 10` elements has `#A + n ≤ #(A + F) + 1`. -/
-lemma exists_subset_card_le_add_le_card_add_of_injOn_intCast {q : ℕ} [Fact q.Prime] {α δ : ℝ}
-    (hα : 0 < α) (hδ : δ ≤ 1 / 800) {x y : ℤ} {m n : ℕ} {A B : Finset ℤ}
+private lemma exists_subset_card_le_add_le_card_add_of_injOn_intCast {q : ℕ} [Fact q.Prime]
+    {α δ : ℝ} (hα : 0 < α) (hδ : δ ≤ 1 / 800) {x y : ℤ} {m n : ℕ} {A B : Finset ℤ}
     (hAq : Set.InjOn (Int.cast : ℤ → ZMod q) ↑(A ∪ Ico x (x + m)))
     (hJq : Set.InjOn (Int.cast : ℤ → ZMod q) ↑(Ico y (y + n)))
     (hABq : Set.InjOn (Int.cast : ℤ → ZMod q) ↑(A + B)) (hq : 2 * (#A + #B) ≤ q)
@@ -197,7 +198,7 @@ lemma exists_subset_card_le_add_le_card_add_of_injOn_intCast {q : ℕ} [Fact q.P
 `Ico x (x + m) \ A` and `A \ Ico x (x + m)` have at most `δ * μ` elements, `Ico y (y + n) \ B` at
 most `5 * δ * μ`, `m ≤ #A + δ * μ` and `n ≤ #B + 5 * δ * μ`. Then some `F ⊆ B` with at most
 `⌈64 / α⌉₊ ^ 2 + 2 * ⌈64 / α⌉₊ + 10` elements has `#A + n ≤ #(A + F) + 1`. -/
-lemma exists_subset_card_le_add_le_card_add_of_card_sdiff_le_int {α δ : ℝ} (hα : 0 < α)
+private lemma exists_subset_card_le_add_le_card_add_of_card_sdiff_le_int {α δ : ℝ} (hα : 0 < α)
     (hδ : δ ≤ 1 / 800) {x y : ℤ} {m n R : ℕ} {A B : Finset ℤ} (hA : A ⊆ Ico (x - R) (x + m + R))
     (hB : B ⊆ Ico y (y + n)) (hyB : y ∈ B) (hyB' : y + n - 1 ∈ B) (hA₂ : 2 ≤ #A) (hB₂ : 2 ≤ #B)
     (hαB : α * #B ≤ min (#A : ℝ) #B) (hIA : #(Ico x (x + m) \ A) ≤ δ * min (#A : ℝ) #B)
@@ -220,8 +221,9 @@ lemma exists_subset_card_le_add_le_card_add_of_card_sdiff_le_int {α δ : ℝ} (
 `γ * min m n` of its points, with `γ ≤ 1 / 1600`. Then `m ≤ #A + γ * min m n`,
 `n ≤ #B + γ * min m n`, the sets have at least `min m n / 2` elements each, and
 `γ * min m n ≤ min #A #B / 800`. -/
-lemma le_card_add_mul_min_of_card_symmDiff_le {γ : ℝ} (hγ : γ ≤ 1 / 1600) {x y : ℤ} {m n : ℕ}
-    {A B : Finset ℤ} (hB : B ⊆ Ico y (y + n)) (hJB : #(Ico y (y + n) \ B) ≤ γ * min (m : ℝ) n)
+private lemma le_card_add_mul_min_of_card_symmDiff_le {γ : ℝ} (hγ : γ ≤ 1 / 1600) {x y : ℤ}
+    {m n : ℕ} {A B : Finset ℤ} (hB : B ⊆ Ico y (y + n))
+    (hJB : #(Ico y (y + n) \ B) ≤ γ * min (m : ℝ) n)
     (hAI : #(A ∆ Ico x (x + m)) ≤ γ * min (m : ℝ) n) :
     m ≤ #A + γ * min (m : ℝ) n ∧ n ≤ #B + γ * min (m : ℝ) n ∧
       min (m : ℝ) n / 2 ≤ min (#A : ℝ) #B ∧ γ * min (m : ℝ) n ≤ 1 / 800 * min (#A : ℝ) #B := by
@@ -235,8 +237,8 @@ lemma le_card_add_mul_min_of_card_symmDiff_le {γ : ℝ} (hγ : γ ≤ 1 / 1600)
     nlinarith [(by positivity : 0 ≤ min (m : ℝ) n)]
 
 /-- **Cauchy-Davenport in `ℤ`.** Nonempty finite sets of integers have `#A + #B - 1 ≤ #(A + B)`. -/
-lemma card_add_card_sub_one_le_card_add {A B : Finset ℤ} (hA : A.Nonempty) (hB : B.Nonempty) :
-    #A + #B - 1 ≤ (#(A + B) : ℝ) := by
+private lemma card_add_card_sub_one_le_card_add {A B : Finset ℤ} (hA : A.Nonempty)
+    (hB : B.Nonempty) : #A + #B - 1 ≤ (#(A + B) : ℝ) := by
   rw [sub_le_iff_le_add]
   exact_mod_cast Nat.sub_le_iff_le_add.1 (cauchy_davenport_add_of_linearOrder_isCancelAdd hA hB)
 
@@ -245,7 +247,7 @@ lemma card_add_card_sub_one_le_card_add {A B : Finset ℤ} (hA : A.Nonempty) (hB
 `min m n / 1600` points of the interval and have at least `64 / (α / 2)` elements. Then some `F ⊆ B`
 with at most `⌈64 / (α / 2)⌉₊ ^ 2 + 2 * ⌈64 / (α / 2)⌉₊ + 10` elements satisfies
 `#A + #B - 1 ≤ #(A + F)`. -/
-lemma exists_subset_card_le_card_add_card_sub_one_le_card_add_of_card_symmDiff_le {α : ℝ}
+private lemma exists_subset_card_le_card_add_card_sub_one_le_card_add_of_card_symmDiff_le {α : ℝ}
     (hα : 0 < α) (hα₁ : α ≤ 1) {x y : ℤ} {m n R : ℕ} {A B : Finset ℤ} (hαn : α * n ≤ m)
     (hA : A ⊆ Ico (x - R) (x + m + R)) (hAI : #(A ∆ Ico x (x + m)) ≤ 1 / 1600 * min (m : ℝ) n)
     (hB : B ⊆ Ico y (y + n)) (hyB : y ∈ B) (hyB' : y + n - 1 ∈ B)
@@ -271,7 +273,7 @@ lemma exists_subset_card_le_card_add_card_sub_one_le_card_add_of_card_symmDiff_l
 within `γ * min m n` of them, with `B` inside its interval and containing its endpoints, have some
 `F ⊆ B` with at most `c` elements and `#A + #B - 1 ≤ #(A + F)`. The sets `A` are restricted to a
 window `Ico (x - R) (x + m + R)`. -/
-def FewTranslatesInt (γ α : ℝ) (c : ℕ) : Prop :=
+@[expose] def FewTranslatesInt (γ α : ℝ) (c : ℕ) : Prop :=
   ∀ (x y : ℤ) (m n R : ℕ) (B : Finset ℤ),
     α * n ≤ m → m ≤ α⁻¹ * n → B ⊆ Ico y (y + n) → y ∈ B → y + n - 1 ∈ B →
     #(Ico y (y + n) \ B) ≤ γ * min (m : ℝ) n →

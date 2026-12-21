@@ -15,6 +15,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # A capped sumset size with a deletion penalty
@@ -32,7 +34,7 @@ most the penalty `Λ * (#(X \ X') + #(Y \ Y'))` of the deleted elements.
   minimizing pair and its two properties.
 -/
 
-@[expose] public section
+public section
 
 namespace LargeSumsetsFromSubsets.MediumSizedSubsets
 

@@ -5,11 +5,13 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import LargeSumsetsFromSubsets.ArithmeticRemoval
 public import LargeSumsetsFromSubsets.MediumSizedSubsets.Sampling
 import LargeSumsetsFromSubsets.Cleanup
 import LargeSumsetsFromSubsets.MediumSizedSubsets.Potential
 import Mathlib.Data.Finset.CastCard
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The popular sums of a minimizing pair
@@ -31,22 +33,21 @@ value.
 ## Main definitions
 
 * `LargeSumsetsFromSubsets.MediumSizedSubsets.D K`: the cap `100 * K ^ 3` on the sumset term.
-* `LargeSumsetsFromSubsets.MediumSizedSubsets.Lambda K ε`: the price of deleting one element.
-* `LargeSumsetsFromSubsets.MediumSizedSubsets.rho K ε`: the proportion of elements that the cleanup
-  steps may delete.
-* `LargeSumsetsFromSubsets.MediumSizedSubsets.delta K ε`: the proportion of pairs allowed to have an
-  unpopular sum.
 * `LargeSumsetsFromSubsets.MediumSizedSubsets.alpha K ε`: the popularity threshold.
-* `LargeSumsetsFromSubsets.MediumSizedSubsets.popularSums K ε X Y`: the sums with at least
-  `alpha K ε * min #X #Y` representations.
 
 ## Main statements
 
 * `LargeSumsetsFromSubsets.MediumSizedSubsets.exists_subset_min_le_expectCardAdd`: the subsets `X`
   and `Y` above, for `36 * max #A #B < ε * alpha K ε * c₁ * c₂`.
+
+## Implementation notes
+
+The price `Lambda K ε` of deleting one element, the proportion `rho K ε` of elements that the
+cleanup steps may delete, the proportion `delta K ε` of pairs allowed to have an unpopular sum and
+the set `popularSums K ε X Y` of popular sums are private to this file.
 -/
 
-@[expose] public section
+public section
 
 namespace LargeSumsetsFromSubsets.MediumSizedSubsets
 
@@ -62,14 +63,14 @@ noncomputable section
 def D (K : ℝ) : ℝ := 100 * K ^ 3
 
 /-- The price `Λ` of deleting one element. -/
-def Lambda (K ε : ℝ) : ℝ := 4 * D K / ε
+private def Lambda (K ε : ℝ) : ℝ := 4 * D K / ε
 
 /-- The proportion `ρ` of elements that the cleanup steps may delete. -/
-def rho (K ε : ℝ) : ℝ := ε ^ 2 / (1000 * D K)
+private def rho (K ε : ℝ) : ℝ := ε ^ 2 / (1000 * D K)
 
 /-- The proportion `δ` of pairs allowed to have an unpopular sum. It is at most the threshold of the
 arithmetic removal lemma for the doubling `16 * D K ^ 7` and the error `rho K ε / D K`. -/
-def delta (K ε : ℝ) : ℝ :=
+private def delta (K ε : ℝ) : ℝ :=
   min (min (1 / 2) (rho K ε / 8))
     (ArithmeticRemoval.removalBound (16 * D K ^ 7) (rho K ε / D K))
 
@@ -79,49 +80,49 @@ def alpha (K ε : ℝ) : ℝ := delta K ε / (36 * K)
 
 variable {K ε : ℝ}
 
-lemma hundred_le_D (hK : 1 ≤ K) : 100 ≤ D K :=
+private lemma hundred_le_D (hK : 1 ≤ K) : 100 ≤ D K :=
   le_mul_of_one_le_right (by norm_num) (one_le_pow₀ hK)
 
-lemma D_pos (hK : 1 ≤ K) : 0 < D K := by
+private lemma D_pos (hK : 1 ≤ K) : 0 < D K := by
   linarith [hundred_le_D hK]
 
-lemma Lambda_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < Lambda K ε :=
+private lemma Lambda_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < Lambda K ε :=
   div_pos (mul_pos (by norm_num) (D_pos hK)) hε
 
-lemma rho_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < rho K ε :=
+private lemma rho_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < rho K ε :=
   div_pos (pow_pos hε 2) (mul_pos (by norm_num) (D_pos hK))
 
 /-- The proportion of deleted elements is far smaller than `ε`, which makes the cleanup steps
 cheap. -/
-lemma rho_le (hK : 1 ≤ K) (hε : 0 < ε) (hε1 : ε ≤ 1) : rho K ε ≤ ε / 1000 := by
+private lemma rho_le (hK : 1 ≤ K) (hε : 0 < ε) (hε1 : ε ≤ 1) : rho K ε ≤ ε / 1000 := by
   rw [rho, div_le_div_iff₀ (by nlinarith [hundred_le_D hK]) (by norm_num)]
   nlinarith [hundred_le_D hK]
 
-lemma delta_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < delta K ε := by
+private lemma delta_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < delta K ε := by
   apply lt_min (lt_min (by norm_num) (div_pos (rho_pos hK hε) (by norm_num)))
   exact ArithmeticRemoval.removalBound_pos (by positivity [D_pos hK])
     (div_pos (rho_pos hK hε) (D_pos hK))
 
-lemma delta_le_half : delta K ε ≤ 1 / 2 :=
+private lemma delta_le_half : delta K ε ≤ 1 / 2 :=
   min_le_of_left_le (min_le_left _ _)
 
-lemma eight_mul_delta_le_rho : 8 * delta K ε ≤ rho K ε := by
+private lemma eight_mul_delta_le_rho : 8 * delta K ε ≤ rho K ε := by
   rw [← le_div_iff₀' (by norm_num)]
   exact min_le_of_left_le (min_le_right _ _)
 
-lemma delta_le_removalBound :
+private lemma delta_le_removalBound :
     delta K ε ≤ ArithmeticRemoval.removalBound (16 * D K ^ 7) (rho K ε / D K) :=
   min_le_right _ _
 
 lemma alpha_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < alpha K ε :=
   div_pos (delta_pos hK hε) (by linarith)
 
-lemma mul_alpha_eq_delta (hK : 1 ≤ K) : 36 * (K * alpha K ε) = delta K ε := by
+private lemma mul_alpha_eq_delta (hK : 1 ≤ K) : 36 * (K * alpha K ε) = delta K ε := by
   unfold alpha
   field_simp [(by positivity : K ≠ 0)]
 
 /-- The penalty of deleting a `rho K ε` proportion of elements is a small multiple of `ε`. -/
-lemma Lambda_mul_rho (hK : 1 ≤ K) (hε : 0 < ε) : Lambda K ε * rho K ε = ε / 250 := by
+private lemma Lambda_mul_rho (hK : 1 ≤ K) (hε : 0 < ε) : Lambda K ε * rho K ε = ε / 250 := by
   unfold Lambda rho
   field_simp [(D_pos hK).ne']
   ring
@@ -167,13 +168,13 @@ variable {G : Type*} [DecidableEq G] [AddCommGroup G]
 
 /-- The popular sums: the elements of `X + Y` with at least `alpha K ε * min #X #Y`
 representations. -/
-def popularSums (K ε : ℝ) (X Y : Finset G) : Finset G :=
+private def popularSums (K ε : ℝ) (X Y : Finset G) : Finset G :=
   {s ∈ X + Y | alpha K ε * min (#X : ℝ) #Y ≤ X.addConvolution Y s}
 
-lemma popularSums_subset (K ε : ℝ) (X Y : Finset G) : popularSums K ε X Y ⊆ X + Y :=
+private lemma popularSums_subset (K ε : ℝ) (X Y : Finset G) : popularSums K ε X Y ⊆ X + Y :=
   filter_subset _ _
 
-lemma mem_popularSums {X Y : Finset G} {s : G} :
+private lemma mem_popularSums {X Y : Finset G} {s : G} :
     s ∈ popularSums K ε X Y ↔ s ∈ X + Y ∧ alpha K ε * min (#X : ℝ) #Y ≤ X.addConvolution Y s :=
   mem_filter
 
@@ -324,7 +325,7 @@ omit [AddCommGroup G] in
 /-- A subset `X₀ ⊆ X` missing fewer than `#X` elements of `X` is nonempty. -/
 private lemma nonempty_of_card_sdiff_lt {X X₀ : Finset G} (h : (#(X \ X₀) : ℝ) < #X) :
     X₀.Nonempty := by
-  rw [nonempty_iff_ne_empty]
+  rw [← ne_empty_iff_nonempty]
   rintro rfl
   simp at h
 

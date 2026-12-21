@@ -8,7 +8,6 @@ module
 public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.Additive.Convolution
-import LargeSumsetsFromSmallSubsets.Sampling
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.FieldSimp
@@ -18,6 +17,8 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Sampling with replacement from two sets
@@ -37,10 +38,6 @@ positive from below by `𝔼 Z / (1 + 𝔼 Z)`.
 
 ## Main definitions
 
-* `LargeSumsetsFromSubsets.MediumSizedSubsets.hits X k a`: the samples `f : Fin k → X` that take
-  the value `a`.
-* `LargeSumsetsFromSubsets.MediumSizedSubsets.hitCount X k`: the number `#X ^ k - (#X - 1) ^ k` of
-  samples that take a given value of `X`.
 * `LargeSumsetsFromSubsets.MediumSizedSubsets.hitProb X Y k₁ k₂ s`: the probability that
   `s ∈ X' + Y'`.
 * `LargeSumsetsFromSubsets.MediumSizedSubsets.expectCardAdd X Y k₁ k₂`: the expectation of
@@ -53,9 +50,14 @@ positive from below by `𝔼 Z / (1 + 𝔼 Z)`.
 * `LargeSumsetsFromSubsets.MediumSizedSubsets.div_le_hitProb`: if `3 * k₁ ≤ 4 * #X` and
   `3 * k₂ ≤ 4 * #Y`, then `hitProb X Y k₁ k₂ s ≥ r * k₁ * k₂ / (9 * #X * #Y + r * k₁ * k₂)`, where
   `r = X.addConvolution Y s`.
+
+## Implementation notes
+
+The proof counts, for each `a ∈ X`, the set `hits X k a` of samples `f : Fin k → X` that take the
+value `a`, which has `hitCount X k = #X ^ k - (#X - 1) ^ k` elements. Both are private to this file.
 -/
 
-@[expose] public section
+public section
 
 namespace LargeSumsetsFromSubsets.MediumSizedSubsets
 
@@ -68,15 +70,16 @@ variable {G : Type*}
 /-! ### Counting samples -/
 
 /-- The number of samples `f : Fin k → X` that take a given value of `X`. -/
-def hitCount (X : Finset G) (k : ℕ) : ℕ := #X ^ k - (#X - 1) ^ k
+private def hitCount (X : Finset G) (k : ℕ) : ℕ := #X ^ k - (#X - 1) ^ k
 
 /-- The samples that take a given value of `X` and those that miss it make up all samples. -/
-lemma hitCount_add (X : Finset G) (k : ℕ) : hitCount X k + (#X - 1) ^ k = #X ^ k :=
+private lemma hitCount_add (X : Finset G) (k : ℕ) : hitCount X k + (#X - 1) ^ k = #X ^ k :=
   Nat.sub_add_cancel (Nat.pow_le_pow_left (Nat.sub_le _ _) k)
 
 /-- A sample of `k ≥ 1` points of a nonempty set takes each of its values with positive
 probability. -/
-lemma hitCount_pos {X : Finset G} (hX : X.Nonempty) {k : ℕ} (hk : 1 ≤ k) : 0 < hitCount X k :=
+private lemma hitCount_pos {X : Finset G} (hX : X.Nonempty) {k : ℕ} (hk : 1 ≤ k) :
+    0 < hitCount X k :=
   Nat.sub_pos_of_lt (Nat.pow_lt_pow_left (by grind [hX.card_pos]) (by grind))
 
 /-- The elementary inequality `(x - 2) * x ≤ (x - 1) ^ 2`, raised to the power `k`. -/
@@ -116,14 +119,24 @@ private lemma mul_pow_le_three_mul_hitCount {X : Finset G} (hX : X.Nonempty) {k 
 variable [DecidableEq G]
 
 /-- The samples `f : Fin k → X` that take the value `a`. -/
-def hits (X : Finset G) (k : ℕ) (a : G) : Finset (Fin k → X) :=
+private def hits (X : Finset G) (k : ℕ) (a : G) : Finset (Fin k → X) :=
   {f | a ∈ univ.image fun i ↦ (f i : G)}
+
+/-- The samples `f : Fin k → X` that avoid `S` are the samples from `X \ S`. -/
+private lemma card_filter_forall_notMem (X S : Finset G) (k : ℕ) :
+    #{f : Fin k → X | ∀ i, (f i : G) ∉ S} = #(X \ S) ^ k := by
+  have h : ({f : Fin k → X | ∀ i, (f i : G) ∉ S} : Finset (Fin k → X)) =
+      Fintype.piFinset fun _ ↦ {x : X | (x : G) ∉ S} := by
+    ext
+    simp
+  rw [h, Fintype.card_piFinset_const, ← card_map (Function.Embedding.subtype _)]
+  congr 2 with x
+  simp [and_comm]
 
 /-- The samples that miss a value `a ∈ X` are the samples from `X \ {a}`. -/
 private lemma card_compl_hits {X : Finset G} {a : G} (ha : a ∈ X) (k : ℕ) :
     #(hits X k a)ᶜ = (#X - 1) ^ k := by
-  rw [← card_erase_of_mem ha, ← sdiff_singleton_eq_erase,
-    ← LargeSumsetsFromSmallSubsets.card_filter_forall_not_mem]
+  rw [← card_erase_of_mem ha, ← sdiff_singleton_eq_erase, ← card_filter_forall_notMem]
   congr 1
   ext f
   simp [hits]
@@ -132,13 +145,14 @@ private lemma card_compl_hits {X : Finset G} {a : G} (ha : a ∈ X) (k : ℕ) :
 private lemma card_compl_hits_union {X : Finset G} {a b : G} (ha : a ∈ X) (hb : b ∈ X)
     (hab : a ≠ b) (k : ℕ) : #(hits X k a ∪ hits X k b)ᶜ = (#X - 2) ^ k := by
   rw [← card_pair hab, ← card_sdiff_of_subset (insert_subset ha (singleton_subset_iff.2 hb)),
-    ← LargeSumsetsFromSmallSubsets.card_filter_forall_not_mem]
+    ← card_filter_forall_notMem]
   congr 1
   ext f
   simp [hits, forall_and]
 
 /-- All the values of `X` are taken by the same number of samples. -/
-lemma card_hits {X : Finset G} {a : G} (ha : a ∈ X) (k : ℕ) : #(hits X k a) = hitCount X k := by
+private lemma card_hits {X : Finset G} {a : G} (ha : a ∈ X) (k : ℕ) :
+    #(hits X k a) = hitCount X k := by
   rw [hitCount, ← card_compl_hits ha, (by simp : #X ^ k = Fintype.card (Fin k → X)),
     ← card_add_card_compl (hits X k a), Nat.add_sub_cancel]
 
@@ -151,8 +165,8 @@ private lemma card_hits_inter_add {X : Finset G} {a b : G} (ha : a ∈ X) (hb : 
 
 /-- Two distinct values are nonpositively correlated: the samples that take both are at most a
 `hitCount X k / #X ^ k` proportion of those that take one. -/
-lemma card_hits_inter_mul_le {X : Finset G} {a b : G} (ha : a ∈ X) (hb : b ∈ X) (hab : a ≠ b)
-    (k : ℕ) : #(hits X k a ∩ hits X k b) * #X ^ k ≤ hitCount X k ^ 2 := by
+private lemma card_hits_inter_mul_le {X : Finset G} {a b : G} (ha : a ∈ X) (hb : b ∈ X)
+    (hab : a ≠ b) (k : ℕ) : #(hits X k a ∩ hits X k b) * #X ^ k ≤ hitCount X k ^ 2 := by
   have hX : 2 ≤ #X := card_pair hab ▸ card_le_card (insert_subset ha (singleton_subset_iff.2 hb))
   nlinarith [sub_two_pow_mul_le hX k, congrArg (· * #X ^ k) (card_hits_inter_add ha hb hab k),
     congrArg (· ^ 2) (hitCount_add X k), congrArg (· * hitCount X k) (hitCount_add X k)]
@@ -174,7 +188,7 @@ lemma hitProb_nonneg (X Y : Finset G) (k₁ k₂ : ℕ) (s : G) : 0 ≤ hitProb 
 
 /-- The expected size of `X' + Y'`, where `X'` and `Y'` are the sets of values of `k₁` and `k₂`
 points of `X` and `Y` chosen independently and uniformly at random. -/
-noncomputable def expectCardAdd (X Y : Finset G) (k₁ k₂ : ℕ) : ℝ :=
+@[expose] noncomputable def expectCardAdd (X Y : Finset G) (k₁ k₂ : ℕ) : ℝ :=
   𝔼 ω : (Fin k₁ → X) × (Fin k₂ → Y),
     (#(univ.image (fun i ↦ (ω.1 i : G)) + univ.image (fun i ↦ (ω.2 i : G))) : ℝ)
 

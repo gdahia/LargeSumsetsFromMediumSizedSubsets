@@ -10,6 +10,8 @@ public import Mathlib.Basic.Real.Basic
 import LargeSumsetsFromSubsets.CauchyDavenportBound.ConsecutiveIntervals
 import LargeSumsetsFromSubsets.IntervalSumsets
 import Mathlib.Tactic.Rify
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Tactic.Lemma
 
 /-!
 # The middle parts
@@ -24,7 +26,7 @@ gives small subsets of them with `#(A ∩ I₂) + #(B ∩ J₂) - 1` sums.
 * `exists_card_inter_add_card_inter_sub_one_le_card_add`: Theorem 8 for the middle parts.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise symmDiff
@@ -36,7 +38,7 @@ variable {p : ℕ}
 /-- Let `A` be within `δ` of `I = arithProg x 1 m` with `m ≤ p`, `3 * δ ≤ μ` and
 `α * #A ≤ μ ≤ #A`. Then `2 * μ / 3 ≤ m`, `α * m ≤ 4 * μ / 3`, and the part `A ∩ I` has at least
 `α / 2 * #A` elements. -/
-lemma mul_le_card_inter_of_card_symmDiff_le {A : Finset (ZMod p)} {x : ZMod p} {m : ℕ}
+private lemma mul_le_card_inter_of_card_symmDiff_le {A : Finset (ZMod p)} {x : ZMod p} {m : ℕ}
     {α δ μ : ℝ} (hm : m ≤ p) (hα : 0 < α) (hα₁ : α ≤ 1) (hδμ : 3 * δ ≤ μ) (hμA : μ ≤ #A)
     (hαA : α * #A ≤ μ) (hA : #(A ∆ arithProg x 1 m) ≤ δ) :
     2 * μ / 3 ≤ m ∧ α * m ≤ 4 * μ / 3 ∧ α / 2 * #A ≤ #(A ∩ arithProg x 1 m) := by
@@ -50,7 +52,7 @@ lemma mul_le_card_inter_of_card_symmDiff_le {A : Finset (ZMod p)} {x : ZMod p} {
 
 /-- The condition of Theorem 8 for the subsets with `min c₁ x` and `min c₂ y` elements of sets of
 sizes `x` and `y` with `α / 2 * a ≤ x ≤ a` and `α / 2 * b ≤ y ≤ b`. -/
-lemma mul_max_le_min_mul_min_of_le {α c : ℝ} {a b x y c₁ c₂ : ℕ} (hα : 0 < α) (hα₁ : α ≤ 1)
+private lemma mul_max_le_min_mul_min_of_le {α c : ℝ} {a b x y c₁ c₂ : ℕ} (hα : 0 < α) (hα₁ : α ≤ 1)
     (hxa : x ≤ a) (hyb : y ≤ b) (hx : α / 2 * a ≤ x) (hy : α / 2 * b ≤ y) (hc₁ : c₁ ≤ a)
     (hc₂ : c₂ ≤ b) (hc : 4 * max c 0 / α ^ 2 * max (a : ℝ) b ≤ c₁ * c₂) :
     c * max (x : ℝ) y ≤ (min c₁ x : ℕ) * (min c₂ y : ℕ) := by

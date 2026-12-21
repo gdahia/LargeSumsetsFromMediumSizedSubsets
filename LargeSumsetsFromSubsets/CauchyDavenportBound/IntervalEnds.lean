@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import LargeSumsetsFromSubsets.ArithmeticProgression.NearInterval
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Rify
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The ends of the intervals
@@ -35,30 +37,24 @@ is far from every progression.
 
 * `LargeSumsetsFromSubsets.IsFarFromArithProg κ S`: every arithmetic progression `P` satisfies
   `#S ≤ κ * #(S ∆ P)`.
-* `LargeSumsetsFromSubsets.coords s X`: the local coordinates `(x - s).val` of the points `x ∈ X`.
-* `LargeSumsetsFromSubsets.IsGoodEnd α L ℓ`: `Ico L (L + ℓ)` is an admissible inner end for a set
-  `α` of local coordinates with outer end `range L`.
-* `LargeSumsetsFromSubsets.IsMaxNearInterval c A u M`: `arithProg u 1 M` is a longest interval
-  within `c` of `A`.
 
 ## Main statements
 
-* `LargeSumsetsFromSubsets.isFarFromArithProg_inter_arithProg`: the part of `A` up to the shortest
-  admissible inner end is far from every arithmetic progression.
-* `LargeSumsetsFromSubsets.exists_left_end`, `LargeSumsetsFromSubsets.exists_right_end`: the
-  one-sided constructions.
 * `LargeSumsetsFromSubsets.exists_interval_ends`: Lemma 9.
 
 ## Implementation notes
 
 The one-sided construction is carried out in local coordinates: `coords s X` turns the intervals
-`arithProg (s + i) 1 n` with `i + n ≤ p` into the intervals `Ico i (i + n)` of `ℕ`. The right ends
+`arithProg (s + i) 1 n` with `i + n ≤ p` into the intervals `Ico i (i + n)` of `ℕ`. An admissible
+inner end `Ico L (L + ℓ)` for a set `α` of local coordinates with outer end `range L` satisfies
+`IsGoodEnd α L ℓ`, and the part of `A` up to the shortest admissible inner end is far from every
+arithmetic progression. The intervals `I₂'` and `J₂'` satisfy `IsMaxNearInterval`. The right ends
 are the left ends of the reflected sets `A.image Neg.neg` and `B.image Neg.neg`. With
 `c = ⌊γ * min #A #B⌋₊`, the inner ends have at most `33 * c` points, so the constants `133` and
 `266` of the statement are not tight.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped symmDiff
@@ -69,7 +65,7 @@ variable {G : Type*} [AddCommMonoid G] [DecidableEq G]
 
 /-- `S` is far from arithmetic progressions: every arithmetic progression `P` satisfies
 `#S ≤ κ * #(S ∆ P)`. -/
-def IsFarFromArithProg (κ : ℕ) (S : Finset G) : Prop :=
+@[expose] def IsFarFromArithProg (κ : ℕ) (S : Finset G) : Prop :=
   ∀ (a d : G) (n : ℕ), #S ≤ κ * #(S ∆ arithProg a d n)
 
 section Card
@@ -83,18 +79,18 @@ lemma card_symmDiff_add_two_mul_card_inter (X Y : Finset α) :
   grind [card_sdiff_add_card_inter X Y, card_sdiff_add_card_inter Y X, inter_comm X Y]
 
 /-- Adding to `Y` a disjoint set `X` changes `#(A ∆ Y)` by `#X - 2 * #(A ∩ X)`. -/
-lemma card_symmDiff_union_add (A : Finset α) {X Y : Finset α} (h : Disjoint X Y) :
+private lemma card_symmDiff_union_add (A : Finset α) {X Y : Finset α} (h : Disjoint X Y) :
     #(A ∆ (X ∪ Y)) + 2 * #(A ∩ X) = #(A ∆ Y) + #X := by
   grind [card_symmDiff_add_two_mul_card_inter A (X ∪ Y), card_symmDiff_add_two_mul_card_inter A Y,
     inter_union_distrib_left A X Y, card_union_of_disjoint h, card_union_of_disjoint
       (h.mono inter_subset_right inter_subset_right : Disjoint (A ∩ X) (A ∩ Y))]
 
 /-- The triangle inequality for the sizes of symmetric differences. -/
-lemma card_symmDiff_le_add (X Y Z : Finset α) : #(X ∆ Z) ≤ #(X ∆ Y) + #(Y ∆ Z) := by
+private lemma card_symmDiff_le_add (X Y Z : Finset α) : #(X ∆ Z) ≤ #(X ∆ Y) + #(Y ∆ Z) := by
   grw [symmDiff_triangle X Y Z, card_union_le]
 
 /-- A set `Y` has at most `#X + #(X ∆ Y)` elements. -/
-lemma card_le_card_add_card_symmDiff (X Y : Finset α) : #Y ≤ #X + #(X ∆ Y) := by
+private lemma card_le_card_add_card_symmDiff (X Y : Finset α) : #Y ≤ #X + #(X ∆ Y) := by
   grw [← card_union_le]
   apply card_le_card
   intro y
@@ -110,7 +106,7 @@ private lemma card_le_card_inter_add_card_symmDiff (X Y : Finset α) : #X ≤ #(
   tauto
 
 /-- Two disjoint sets cut out of `D` at most `#D` points. -/
-lemma card_inter_add_card_inter_le (D : Finset α) {S T : Finset α} (h : Disjoint S T) :
+private lemma card_inter_add_card_inter_le (D : Finset α) {S T : Finset α} (h : Disjoint S T) :
     #(D ∩ S) + #(D ∩ T) ≤ #D := by
   rw [← card_union_of_disjoint (h.mono inter_subset_right inter_subset_right)]
   exact card_le_card (union_subset inter_subset_left inter_subset_left)
@@ -118,7 +114,7 @@ lemma card_inter_add_card_inter_le (D : Finset α) {S T : Finset α} (h : Disjoi
 end Card
 
 /-- A set whose reflection is far from arithmetic progressions is far from them. -/
-lemma IsFarFromArithProg.of_image_neg {H : Type*} [AddCommGroup H] [DecidableEq H] {κ : ℕ}
+private lemma IsFarFromArithProg.of_image_neg {H : Type*} [AddCommGroup H] [DecidableEq H] {κ : ℕ}
     {S : Finset H} (h : IsFarFromArithProg κ (S.image Neg.neg)) : IsFarFromArithProg κ S := by
   intro a d n
   have := h (-a) (-d) n
@@ -130,7 +126,7 @@ section Intervals
 variable {p : ℕ}
 
 /-- The reflection of the part of `X` in an interval. -/
-lemma image_neg_inter_arithProg_one (X : Finset (ZMod p)) (t : ZMod p) (n : ℕ) :
+private lemma image_neg_inter_arithProg_one (X : Finset (ZMod p)) (t : ZMod p) (n : ℕ) :
     (X ∩ arithProg (-(t + n) + 1) 1 n).image Neg.neg = X.image Neg.neg ∩ arithProg t 1 n := by
   rw [image_inter _ _ neg_injective, image_neg_arithProg_one]
   congr 2
@@ -138,7 +134,7 @@ lemma image_neg_inter_arithProg_one (X : Finset (ZMod p)) (t : ZMod p) (n : ℕ)
 
 /-- The start of the right end of the enlarged interval, as the reflection of the start of the left
 end of the reflected interval. -/
-lemma sub_natCast_add_natCast_eq_neg (u : ZMod p) (L : ℕ) {M ℓ₁ ℓ₃ : ℕ} (h : ℓ₁ + ℓ₃ ≤ M) :
+private lemma sub_natCast_add_natCast_eq_neg (u : ZMod p) (L : ℕ) {M ℓ₁ ℓ₃ : ℕ} (h : ℓ₁ + ℓ₃ ≤ M) :
     u - L + ((L + ℓ₁ + (M - (ℓ₁ + ℓ₃)) : ℕ) : ZMod p) =
       -(-(u + M) + 1 - L + ((L + ℓ₃ : ℕ) : ZMod p)) + 1 := by
   rw [(by grind : L + ℓ₁ + (M - (ℓ₁ + ℓ₃)) = L + (M - ℓ₃))]
@@ -146,7 +142,7 @@ lemma sub_natCast_add_natCast_eq_neg (u : ZMod p) (L : ℕ) {M ℓ₁ ℓ₃ : �
   ring
 
 /-- The value in `ℕ` of a difference of two natural numbers in `ZMod p`. -/
-lemma val_natCast_sub_natCast {k t : ℕ} (hk : k < p) (ht : t ≤ p) :
+private lemma val_natCast_sub_natCast {k t : ℕ} (hk : k < p) (ht : t ≤ p) :
     ((k : ZMod p) - t).val = if t ≤ k then k - t else k + p - t := by
   split_ifs with h
   · rw [← Nat.cast_sub h, ZMod.val_natCast_of_lt (by grind)]
@@ -155,8 +151,9 @@ lemma val_natCast_sub_natCast {k t : ℕ} (hk : k < p) (ht : t ≤ p) :
 
 /-- `A` gains at most `M - n` points of symmetric difference when an interval `I` of length `M` is
 replaced by a subinterval of length `n`. -/
-lemma card_symmDiff_arithProg_le (A : Finset (ZMod p)) (u : ZMod p) {ℓ n M : ℕ} (h : ℓ + n ≤ M)
-    (hM : M ≤ p) : #(A ∆ arithProg (u + ℓ) 1 n) ≤ #(A ∆ arithProg u 1 M) + (M - n) := by
+private lemma card_symmDiff_arithProg_le (A : Finset (ZMod p)) (u : ZMod p) {ℓ n M : ℕ}
+    (h : ℓ + n ≤ M) (hM : M ≤ p) :
+    #(A ∆ arithProg (u + ℓ) 1 n) ≤ #(A ∆ arithProg u 1 M) + (M - n) := by
   have hsub : arithProg (u + ℓ) 1 n ⊆ arithProg u 1 M := by
     grw [← arithProg_mono u 1 h, arithProg_one_add_eq_union u ℓ n]
     exact subset_union_right
@@ -164,31 +161,31 @@ lemma card_symmDiff_arithProg_le (A : Finset (ZMod p)) (u : ZMod p) {ℓ n M : �
     card_arithProg_one _ hM, card_arithProg_one _ (by grind)]
 
 /-- The local coordinates of `X ⊆ ZMod p` from `s`: the values `(x - s).val` for `x ∈ X`. -/
-def coords (s : ZMod p) (X : Finset (ZMod p)) : Finset ℕ := X.image fun x ↦ (x - s).val
+private def coords (s : ZMod p) (X : Finset (ZMod p)) : Finset ℕ := X.image fun x ↦ (x - s).val
 
 variable [NeZero p]
 
 /-- Local coordinates are injective. -/
-lemma coords_injective (s : ZMod p) : Function.Injective fun x : ZMod p ↦ (x - s).val :=
+private lemma coords_injective (s : ZMod p) : Function.Injective fun x : ZMod p ↦ (x - s).val :=
   fun _ _ h ↦ sub_left_injective (ZMod.val_injective p h)
 
 /-- Local coordinates preserve sizes. -/
 @[simp]
-lemma card_coords (s : ZMod p) (X : Finset (ZMod p)) : #(coords s X) = #X :=
+private lemma card_coords (s : ZMod p) (X : Finset (ZMod p)) : #(coords s X) = #X :=
   card_image_of_injective _ (coords_injective s)
 
 /-- Local coordinates commute with intersections. -/
-lemma coords_inter (s : ZMod p) (X Y : Finset (ZMod p)) :
+private lemma coords_inter (s : ZMod p) (X Y : Finset (ZMod p)) :
     coords s (X ∩ Y) = coords s X ∩ coords s Y :=
   image_inter _ _ (coords_injective s)
 
 /-- Local coordinates commute with symmetric differences. -/
-lemma coords_symmDiff (s : ZMod p) (X Y : Finset (ZMod p)) :
+private lemma coords_symmDiff (s : ZMod p) (X Y : Finset (ZMod p)) :
     coords s (X ∆ Y) = coords s X ∆ coords s Y :=
   image_symmDiff _ _ (coords_injective s)
 
 /-- The coordinate `k` from `s` belongs to `X` when `k < p` and `s + k ∈ X`. -/
-lemma mem_coords {s : ZMod p} {X : Finset (ZMod p)} {k : ℕ} :
+private lemma mem_coords {s : ZMod p} {X : Finset (ZMod p)} {k : ℕ} :
     k ∈ coords s X ↔ k < p ∧ s + k ∈ X := by
   simp only [coords, mem_image]
   constructor
@@ -198,7 +195,7 @@ lemma mem_coords {s : ZMod p} {X : Finset (ZMod p)} {k : ℕ} :
     exact ⟨_, hX, by simp [ZMod.val_natCast_of_lt hk]⟩
 
 /-- Membership in the local coordinates of an interval. -/
-lemma mem_coords_arithProg {s : ZMod p} {t n k : ℕ} (ht : t ≤ p) (hn : n ≤ p) :
+private lemma mem_coords_arithProg {s : ZMod p} {t n k : ℕ} (ht : t ≤ p) (hn : n ≤ p) :
     k ∈ coords s (arithProg (s + t) 1 n) ↔ k < p ∧ (t ≤ k ∧ k < t + n ∨ k + p < t + n) := by
   rw [mem_coords, mem_arithProg_one_iff hn]
   refine and_congr_right ?_
@@ -207,25 +204,25 @@ lemma mem_coords_arithProg {s : ZMod p} {t n k : ℕ} (ht : t ≤ p) (hn : n ≤
   grind
 
 /-- In local coordinates from `s`, the interval `arithProg (s + i) 1 n` is `Ico i (i + n)`. -/
-lemma coords_arithProg (s : ZMod p) {i n : ℕ} (h : i + n ≤ p) :
+private lemma coords_arithProg (s : ZMod p) {i n : ℕ} (h : i + n ≤ p) :
     coords s (arithProg (s + i) 1 n) = Ico i (i + n) := by
   ext k
   rw [mem_coords_arithProg (by grind) (by grind), mem_Ico]
   grind
 
 /-- In local coordinates from `s`, the interval `arithProg s 1 n` is `range n`. -/
-lemma coords_arithProg_self (s : ZMod p) {n : ℕ} (h : n ≤ p) :
+private lemma coords_arithProg_self (s : ZMod p) {n : ℕ} (h : n ≤ p) :
     coords s (arithProg s 1 n) = range n := by
   simpa [← range_eq_Ico] using coords_arithProg s (i := 0) (n := n) (by grind)
 
 /-- The size of the part of `X` in an interval starting at `s`, in local coordinates. -/
-lemma card_inter_arithProg_eq (s : ZMod p) (X : Finset (ZMod p)) {n : ℕ} (h : n ≤ p) :
+private lemma card_inter_arithProg_eq (s : ZMod p) (X : Finset (ZMod p)) {n : ℕ} (h : n ≤ p) :
     #(X ∩ arithProg s 1 n) = #(coords s X ∩ range n) := by
   rw [← card_coords s, coords_inter, coords_arithProg_self s h]
 
 /-- An interval of length `n` meets the interval of length `ℓ` starting at `s` in an interval, when
 `n + ℓ ≤ p`. -/
-lemma exists_coords_arithProg_inter_range (s a : ZMod p) {n ℓ : ℕ} (h : n + ℓ ≤ p) :
+private lemma exists_coords_arithProg_inter_range (s a : ZMod p) {n ℓ : ℕ} (h : n + ℓ ≤ p) :
     ∃ i j, coords s (arithProg a 1 n) ∩ range ℓ = Ico i j := by
   obtain ⟨t, ht, rfl⟩ : ∃ t < p, a = s + t := ⟨(a - s).val, ZMod.val_lt _, by simp⟩
   refine ⟨if t + n ≤ p then t else 0, min ℓ (if t + n ≤ p then t + n else t + n - p), ?_⟩
@@ -240,14 +237,14 @@ section GoodEnd
 /-- `ℓ` is an admissible length for the inner end of a set `α ⊆ ℕ` whose outer end is `range L`: the
 part of `α` in `Ico L (L + ℓ)` is at least thirty times its part in `range L`, and it is within a
 thirtieth of its size from an interval inside `Ico L (L + ℓ)`. -/
-def IsGoodEnd (α : Finset ℕ) (L ℓ : ℕ) : Prop :=
+private def IsGoodEnd (α : Finset ℕ) (L ℓ : ℕ) : Prop :=
   30 * #(α ∩ range L) ≤ #(α ∩ Ico L (L + ℓ)) ∧
     ∃ i j, L ≤ i ∧ j ≤ L + ℓ ∧ 30 * #(Ico i j ∆ (α ∩ Ico L (L + ℓ))) ≤ #(α ∩ Ico L (L + ℓ))
 
 variable {α β : Finset ℕ} {L M ℓ c : ℕ}
 
 /-- The empty inner end is admissible when `α` misses `range L`. -/
-lemma isGoodEnd_zero (h : #(α ∩ range L) = 0) : IsGoodEnd α L 0 :=
+private lemma isGoodEnd_zero (h : #(α ∩ range L) = 0) : IsGoodEnd α L 0 :=
   ⟨by simp [h], L, L, le_rfl, by simp, by simp⟩
 
 /-- The part of `α` in `Ico a b` has at most `b - a` points. -/
@@ -260,7 +257,7 @@ private lemma disjoint_range_Ico (L m : ℕ) : Disjoint (range L) (Ico L m) := b
   exact Ico_disjoint_Ico_consecutive 0 L m
 
 /-- The part of `α` in `range (L + ℓ)` splits into its parts in `range L` and `Ico L (L + ℓ)`. -/
-lemma card_inter_range_add (α : Finset ℕ) (L ℓ : ℕ) :
+private lemma card_inter_range_add (α : Finset ℕ) (L ℓ : ℕ) :
     #(α ∩ range (L + ℓ)) = #(α ∩ range L) + #(α ∩ Ico L (L + ℓ)) := by
   rw [← card_union_of_disjoint
       ((disjoint_range_Ico L (L + ℓ)).mono inter_subset_right inter_subset_right),
@@ -268,7 +265,7 @@ lemma card_inter_range_add (α : Finset ℕ) (L ℓ : ℕ) :
     Ico_union_Ico_eq_Ico (Nat.zero_le L) (Nat.le_add_right L ℓ)]
 
 /-- Extending an initial segment by one point adds at most one point of `α`. -/
-lemma card_inter_range_add_one_le (α : Finset ℕ) (n : ℕ) :
+private lemma card_inter_range_add_one_le (α : Finset ℕ) (n : ℕ) :
     #(α ∩ range (n + 1)) ≤ #(α ∩ range n) + 1 := by
   grw [← card_insert_le n (α ∩ range n)]
   apply card_le_card
@@ -277,7 +274,7 @@ lemma card_inter_range_add_one_le (α : Finset ℕ) (n : ℕ) :
   grind
 
 /-- A set within `c` of `Ico L (L + M)` has at most `c` points in `range L`. -/
-lemma card_inter_range_le (hα : #(α ∆ Ico L (L + M)) ≤ c) : #(α ∩ range L) ≤ c := by
+private lemma card_inter_range_le (hα : #(α ∆ Ico L (L + M)) ≤ c) : #(α ∩ range L) ≤ c := by
   grw [← hα]
   apply card_le_card
   intro x
@@ -285,7 +282,7 @@ lemma card_inter_range_le (hα : #(α ∆ Ico L (L + M)) ≤ c) : #(α ∩ range
   grind
 
 /-- A set within `c` of `Ico L (L + M)` misses at most `c` points of `Ico L (L + ℓ)`. -/
-lemma card_Ico_symmDiff_inter_le (hα : #(α ∆ Ico L (L + M)) ≤ c) (hℓ : ℓ ≤ M) :
+private lemma card_Ico_symmDiff_inter_le (hα : #(α ∆ Ico L (L + M)) ≤ c) (hℓ : ℓ ≤ M) :
     #(Ico L (L + ℓ) ∆ (α ∩ Ico L (L + ℓ))) ≤ c := by
   grw [← hα]
   apply card_le_card
@@ -294,19 +291,19 @@ lemma card_Ico_symmDiff_inter_le (hα : #(α ∆ Ico L (L + M)) ≤ c) (hℓ : �
   grind
 
 /-- A set within `c` of `Ico L (L + M)` has at least `ℓ - c` points in `Ico L (L + ℓ)`. -/
-lemma le_card_inter_Ico_add (hα : #(α ∆ Ico L (L + M)) ≤ c) (hℓ : ℓ ≤ M) :
+private lemma le_card_inter_Ico_add (hα : #(α ∆ Ico L (L + M)) ≤ c) (hℓ : ℓ ≤ M) :
     ℓ ≤ #(α ∩ Ico L (L + ℓ)) + c := by
   grind [card_le_card_add_card_symmDiff (α ∩ Ico L (L + ℓ)) (Ico L (L + ℓ)), Nat.card_Ico,
     symmDiff_comm (α ∩ Ico L (L + ℓ)) (Ico L (L + ℓ)), card_Ico_symmDiff_inter_le hα hℓ]
 
 /-- A set within `c` of `Ico L (L + M)` admits the inner end `31 * c`. -/
-lemma isGoodEnd_of_card_symmDiff_le (hα : #(α ∆ Ico L (L + M)) ≤ c) (hc : 31 * c ≤ M) :
+private lemma isGoodEnd_of_card_symmDiff_le (hα : #(α ∆ Ico L (L + M)) ≤ c) (hc : 31 * c ≤ M) :
     IsGoodEnd α L (31 * c) :=
   ⟨by linarith [le_card_inter_Ico_add hα hc, card_inter_range_le hα], L, L + 31 * c, le_rfl,
     le_rfl, by linarith [card_Ico_symmDiff_inter_le hα hc, le_card_inter_Ico_add hα hc]⟩
 
 /-- The shortest admissible inner end has length at most `31 * c`. -/
-lemma exists_isLeast_isGoodEnd (hα : #(α ∆ Ico L (L + M)) ≤ c) (hc : 31 * c ≤ M) :
+private lemma exists_isLeast_isGoodEnd (hα : #(α ∆ Ico L (L + M)) ≤ c) (hc : 31 * c ≤ M) :
     ∃ ℓ ≤ 31 * c, IsLeast {ℓ | IsGoodEnd α L ℓ} ℓ := by
   classical
   have h : ∃ ℓ, IsGoodEnd α L ℓ := ⟨_, isGoodEnd_of_card_symmDiff_le hα hc⟩
@@ -314,7 +311,7 @@ lemma exists_isLeast_isGoodEnd (hα : #(α ∆ Ico L (L + M)) ≤ c) (hc : 31 * 
 
 /-- A discrete intermediate value property: the sizes of the parts of `β` in the initial segments
 take every value between two of them. -/
-lemma exists_card_inter_range_eq {t m : ℕ} (h₀ : #(β ∩ range L) ≤ t)
+private lemma exists_card_inter_range_eq {t m : ℕ} (h₀ : #(β ∩ range L) ≤ t)
     (h₁ : t ≤ #(β ∩ range (L + m))) : ∃ ℓ ≤ m, #(β ∩ range (L + ℓ)) = t := by
   induction m with
   | zero => exact ⟨0, le_rfl, le_antisymm h₀ h₁⟩
@@ -327,8 +324,9 @@ lemma exists_card_inter_range_eq {t m : ℕ} (h₀ : #(β ∩ range L) ≤ t)
 /-- The one-sided construction in local coordinates: when `α` has at least as many points as `β` in
 `range L`, the inner end of `α` is the shortest admissible one, and the inner end of `β` balances
 the two sizes. -/
-lemma exists_left_end_coords {N : ℕ} (hα : #(α ∆ Ico L (L + M)) ≤ c) (hβ : #(β ∆ Ico L (L + N)) ≤ c)
-    (hM : 31 * c ≤ M) (hN : 33 * c ≤ N) (hαβ : #(β ∩ range L) ≤ #(α ∩ range L)) :
+private lemma exists_left_end_coords {N : ℕ} (hα : #(α ∆ Ico L (L + M)) ≤ c)
+    (hβ : #(β ∆ Ico L (L + N)) ≤ c) (hM : 31 * c ≤ M) (hN : 33 * c ≤ N)
+    (hαβ : #(β ∩ range L) ≤ #(α ∩ range L)) :
     ∃ ℓA ≤ 31 * c, ∃ ℓB ≤ 33 * c, IsLeast {ℓ | IsGoodEnd α L ℓ} ℓA ∧
       #(α ∩ range (L + ℓA)) = #(β ∩ range (L + ℓB)) := by
   obtain ⟨ℓA, hℓA, hleast⟩ := exists_isLeast_isGoodEnd hα hM
@@ -340,7 +338,7 @@ lemma exists_left_end_coords {N : ℕ} (hα : #(α ∆ Ico L (L + M)) ≤ c) (h�
 
 /-- A sparse set beside an interval has at least as many points outside a final segment as it has in
 all. -/
-lemma card_inter_range_le_card_symmDiff_Ico
+private lemma card_inter_range_le_card_symmDiff_Ico
     (hsparse : ∀ k, 0 < k → k ≤ L → 2 * #(α ∩ Ico (L - k) L) < k) {k : ℕ} (hk : k ≤ L) :
     #(α ∩ range L) ≤ #((α ∩ range L) ∆ Ico (L - k) L) := by
   have h := card_symmDiff_add_two_mul_card_inter (α ∩ range L) (Ico (L - k) L)
@@ -350,7 +348,7 @@ lemma card_inter_range_le_card_symmDiff_Ico
 
 /-- The part in `range L` of the symmetric difference of the part of `α` in `range (L + ℓ)` with an
 interval reaching beyond `L` has at least `#(α ∩ range L)` points, by sparseness. -/
-lemma card_inter_range_le_card_symmDiff_inter_range
+private lemma card_inter_range_le_card_symmDiff_inter_range
     (hsparse : ∀ k, 0 < k → k ≤ L → 2 * #(α ∩ Ico (L - k) L) < k) (ℓ i : ℕ) {j : ℕ} (hj : L < j) :
     #(α ∩ range L) ≤ #(((α ∩ range (L + ℓ)) ∆ Ico i j) ∩ range L) := by
   grw [card_inter_range_le_card_symmDiff_Ico hsparse (Nat.sub_le L (min i L))]
@@ -360,14 +358,14 @@ lemma card_inter_range_le_card_symmDiff_inter_range
   grind
 
 /-- Extending an interval starting at `L` by one point adds at most one point of `α`. -/
-lemma card_inter_Ico_add_one_le (α : Finset ℕ) (L ℓ : ℕ) :
+private lemma card_inter_Ico_add_one_le (α : Finset ℕ) (L ℓ : ℕ) :
     #(α ∩ Ico L (L + (ℓ + 1))) ≤ #(α ∩ Ico L (L + ℓ)) + 1 := by
   grind [card_inter_range_add_one_le α (L + ℓ), card_inter_range_add α L ℓ,
     card_inter_range_add α L (ℓ + 1)]
 
 /-- When `ℓ` is not admissible but the part of `α` in `Ico L (L + (ℓ + 1))` is more than thirty
 times its part in `range L`, this part is far from every interval inside `Ico L (L + ℓ)`. -/
-lemma card_inter_Ico_le_mul_card_symmDiff_inter_Ico (hℓ : ¬IsGoodEnd α L ℓ)
+private lemma card_inter_Ico_le_mul_card_symmDiff_inter_Ico (hℓ : ¬IsGoodEnd α L ℓ)
     (h : 30 * #(α ∩ range L) < #(α ∩ Ico L (L + (ℓ + 1)))) (i j : ℕ) :
     #(α ∩ Ico L (L + (ℓ + 1))) ≤ 30 * #(((α ∩ range (L + (ℓ + 1))) ∆ Ico i j) ∩ Ico L (L + ℓ)) := by
   simp only [IsGoodEnd, not_and, not_exists, not_le] at hℓ
@@ -383,7 +381,8 @@ lemma card_inter_Ico_le_mul_card_symmDiff_inter_Ico (hℓ : ¬IsGoodEnd α L ℓ
 final segments of `range L` and `ℓ` the shortest admissible inner end. Then the part of `α` in
 `range (L + ℓ)` has at most `64` times as many points as its symmetric difference with any interval.
 -/
-lemma card_le_mul_card_symmDiff_Ico (hsparse : ∀ k, 0 < k → k ≤ L → 2 * #(α ∩ Ico (L - k) L) < k)
+private lemma card_le_mul_card_symmDiff_Ico
+    (hsparse : ∀ k, 0 < k → k ≤ L → 2 * #(α ∩ Ico (L - k) L) < k)
     (hℓ : IsLeast {ℓ | IsGoodEnd α L ℓ} ℓ) (i j : ℕ) :
     #(α ∩ range (L + ℓ)) ≤ 64 * #((α ∩ range (L + ℓ)) ∆ Ico i j) := by
   obtain ⟨⟨h30, -⟩, hmin⟩ := hℓ
@@ -405,7 +404,7 @@ lemma card_le_mul_card_symmDiff_Ico (hsparse : ∀ k, 0 < k → k ≤ L → 2 * 
 
 /-- The part of `α` in `range L` is nonempty when the part in `range (L + ℓ)` is, for the shortest
 admissible inner end `ℓ`. -/
-lemma card_inter_range_pos_of_isLeast (hℓ : IsLeast {ℓ | IsGoodEnd α L ℓ} ℓ)
+private lemma card_inter_range_pos_of_isLeast (hℓ : IsLeast {ℓ | IsGoodEnd α L ℓ} ℓ)
     (h : 0 < #(α ∩ range (L + ℓ))) : 0 < #(α ∩ range L) := by
   obtain ⟨-, hmin⟩ := hℓ
   by_contra! ha
@@ -427,7 +426,7 @@ private lemma card_inter_range_symmDiff_Ico_le (α : Finset ℕ) {i j : ℕ} (hi
 /-- A set `π` close to the part of `α` in `range (L + ℓ)`, for the shortest admissible inner end
 `ℓ`, is close to an interval `Ico i j` with `20 ≤ j - i`, in the sense of the near-interval lemma
 `exists_eq_arithProg_one_of_card_inter_arithProg_one`. -/
-lemma exists_Ico_near_of_isLeast {π : Finset ℕ} (hℓ : IsLeast {ℓ | IsGoodEnd α L ℓ} ℓ)
+private lemma exists_Ico_near_of_isLeast {π : Finset ℕ} (hℓ : IsLeast {ℓ | IsGoodEnd α L ℓ} ℓ)
     (h : 64 * #((α ∩ range (L + ℓ)) ∆ π) < #(α ∩ range (L + ℓ))) :
     ∃ i j, L ≤ i ∧ j ≤ L + ℓ ∧ 20 ≤ j - i ∧ 9 * (j - i) ≤ 10 * #(π ∩ Ico i j) ∧
       10 * #π ≤ 11 * (j - i) := by
@@ -449,7 +448,7 @@ variable {p : ℕ}
 
 /-- A progression close to the part of `A` in `arithProg s 1 (L + ℓ)`, for the shortest admissible
 inner end `ℓ`, is an interval short enough to meet `arithProg s 1 (L + ℓ)` in an interval. -/
-lemma exists_eq_arithProg_one_of_isLeast (hp : p.Prime) {A : Finset (ZMod p)} {s : ZMod p}
+private lemma exists_eq_arithProg_one_of_isLeast (hp : p.Prime) {A : Finset (ZMod p)} {s : ZMod p}
     {L ℓ : ℕ} (hℓ : IsLeast {ℓ | IsGoodEnd (coords s A) L ℓ} ℓ) (hLp : 8 * (L + ℓ) ≤ p)
     {a d : ZMod p} {n : ℕ}
     (h : 64 * #((coords s A ∩ range (L + ℓ)) ∆ coords s (arithProg a d n)) <
@@ -468,8 +467,8 @@ lemma exists_eq_arithProg_one_of_isLeast (hp : p.Prime) {A : Finset (ZMod p)} {s
 
 /-- The part of `A` in `arithProg s 1 (L + ℓ)` is far from every arithmetic progression, when `A` is
 sparse in the final segments of `arithProg s 1 L` and `ℓ` is the shortest admissible inner end. -/
-lemma isFarFromArithProg_inter_arithProg (hp : p.Prime) {A : Finset (ZMod p)} {s : ZMod p} {L ℓ : ℕ}
-    (hsparse : ∀ k, 0 < k → k ≤ L → 2 * #(coords s A ∩ Ico (L - k) L) < k)
+private lemma isFarFromArithProg_inter_arithProg (hp : p.Prime) {A : Finset (ZMod p)} {s : ZMod p}
+    {L ℓ : ℕ} (hsparse : ∀ k, 0 < k → k ≤ L → 2 * #(coords s A ∩ Ico (L - k) L) < k)
     (hℓ : IsLeast {ℓ | IsGoodEnd (coords s A) L ℓ} ℓ) (hLp : 8 * (L + ℓ) ≤ p) :
     IsFarFromArithProg 64 (A ∩ arithProg s 1 (L + ℓ)) := by
   have : NeZero p := ⟨hp.ne_zero⟩
@@ -493,25 +492,25 @@ section MaximalIntervals
 variable {p : ℕ}
 
 /-- `arithProg u 1 M` is an interval of maximal length among those within `c` of `A`. -/
-def IsMaxNearInterval (c : ℕ) (A : Finset (ZMod p)) (u : ZMod p) (M : ℕ) : Prop :=
+private def IsMaxNearInterval (c : ℕ) (A : Finset (ZMod p)) (u : ZMod p) (M : ℕ) : Prop :=
   M ≤ p ∧ #(A ∆ arithProg u 1 M) ≤ c ∧ ∀ w ℓ, ℓ ≤ p → #(A ∆ arithProg w 1 ℓ) ≤ c → ℓ ≤ M
 
 variable {c M : ℕ} {A : Finset (ZMod p)} {u : ZMod p}
 
 /-- A longest interval within `c` of `A` has at most `#A + c` points. -/
-lemma IsMaxNearInterval.le_card_add (h : IsMaxNearInterval c A u M) : M ≤ #A + c := by
+private lemma IsMaxNearInterval.le_card_add (h : IsMaxNearInterval c A u M) : M ≤ #A + c := by
   obtain ⟨hMp, hAM, -⟩ := h
   grind [card_le_card_add_card_symmDiff A (arithProg u 1 M), card_arithProg_one u hMp]
 
 /-- A longest interval within `c` of `A` has at least `#A - c` points. -/
-lemma IsMaxNearInterval.card_le_add (h : IsMaxNearInterval c A u M) : #A ≤ M + c := by
+private lemma IsMaxNearInterval.card_le_add (h : IsMaxNearInterval c A u M) : #A ≤ M + c := by
   obtain ⟨hMp, hAM, -⟩ := h
   grind [card_le_card_add_card_symmDiff (arithProg u 1 M) A, card_arithProg_one u hMp,
     symmDiff_comm A (arithProg u 1 M)]
 
 /-- Beside a longest interval within `c` of `A`, the set `A` has density less than `1 / 2`. -/
-lemma IsMaxNearInterval.two_mul_card_inter_lt (h : IsMaxNearInterval c A u M) {k : ℕ} (hk : 0 < k)
-    (hkM : k + M ≤ p) : 2 * #(A ∩ arithProg (u - k) 1 k) < k := by
+private lemma IsMaxNearInterval.two_mul_card_inter_lt (h : IsMaxNearInterval c A u M) {k : ℕ}
+    (hk : 0 < k) (hkM : k + M ≤ p) : 2 * #(A ∩ arithProg (u - k) 1 k) < k := by
   obtain ⟨-, hAM, hmax⟩ := h
   obtain ⟨w, rfl⟩ : ∃ w, u = w + k := ⟨u - k, by simp⟩
   rw [add_sub_cancel_right]
@@ -521,7 +520,7 @@ lemma IsMaxNearInterval.two_mul_card_inter_lt (h : IsMaxNearInterval c A u M) {k
 
 /-- Replacing a longest interval within `c` of `A` by its middle part, without `ℓ₁` points on the
 left and `ℓ₃` points on the right, keeps it within `c + (ℓ₁ + ℓ₃)` of `A`. -/
-lemma IsMaxNearInterval.card_symmDiff_middle_le (h : IsMaxNearInterval c A u M) (L : ℕ)
+private lemma IsMaxNearInterval.card_symmDiff_middle_le (h : IsMaxNearInterval c A u M) (L : ℕ)
     {ℓ₁ ℓ₃ : ℕ} (hℓ : ℓ₁ + ℓ₃ ≤ M) :
     #(A ∆ arithProg (u - L + ((L + ℓ₁ : ℕ) : ZMod p)) 1 (M - (ℓ₁ + ℓ₃))) ≤ c + (ℓ₁ + ℓ₃) := by
   obtain ⟨hMp, hAM, -⟩ := h
@@ -530,7 +529,7 @@ lemma IsMaxNearInterval.card_symmDiff_middle_le (h : IsMaxNearInterval c A u M) 
 
 /-- The reflection of a longest interval within `c` of `A` is a longest interval within `c` of the
 reflection of `A`. -/
-lemma IsMaxNearInterval.image_neg (h : IsMaxNearInterval c A u M) :
+private lemma IsMaxNearInterval.image_neg (h : IsMaxNearInterval c A u M) :
     IsMaxNearInterval c (A.image Neg.neg) (-(u + M) + 1) M := by
   obtain ⟨hMp, hAM, hmax⟩ := h
   refine ⟨hMp, ?_, ?_⟩
@@ -544,8 +543,8 @@ lemma IsMaxNearInterval.image_neg (h : IsMaxNearInterval c A u M) :
 variable [NeZero p]
 
 /-- If some interval is within `c` of `A`, then a longest one exists. -/
-lemma exists_isMaxNearInterval {m : ℕ} {x : ZMod p} (hm : m ≤ p) (hx : #(A ∆ arithProg x 1 m) ≤ c) :
-    ∃ u M, IsMaxNearInterval c A u M := by
+private lemma exists_isMaxNearInterval {m : ℕ} {x : ZMod p} (hm : m ≤ p)
+    (hx : #(A ∆ arithProg x 1 m) ≤ c) : ∃ u M, IsMaxNearInterval c A u M := by
   obtain ⟨⟨u, M⟩, hmem, hmax⟩ := exists_max_image
     ((univ ×ˢ range (p + 1)).filter fun (w, ℓ) ↦ #(A ∆ arithProg w 1 ℓ) ≤ c)
     Prod.snd ⟨(x, m), by simpa [hx] using Nat.lt_succ_of_le hm⟩
@@ -556,7 +555,7 @@ lemma exists_isMaxNearInterval {m : ℕ} {x : ZMod p} (hm : m ≤ p) (hx : #(A �
   exact hmax (w, ℓ) (by simpa [hw] using Nat.lt_succ_of_le hℓ)
 
 /-- Sparseness beside a longest interval, in local coordinates. -/
-lemma IsMaxNearInterval.two_mul_card_coords_inter_lt {s : ZMod p} {L : ℕ}
+private lemma IsMaxNearInterval.two_mul_card_coords_inter_lt {s : ZMod p} {L : ℕ}
     (h : IsMaxNearInterval c A (s + L) M) (hLM : L + M ≤ p) {k : ℕ} (hk : 0 < k) (hkL : k ≤ L) :
     2 * #(coords s A ∩ Ico (L - k) L) < k := by
   have := h.two_mul_card_inter_lt hk (by grind)
@@ -564,7 +563,7 @@ lemma IsMaxNearInterval.two_mul_card_coords_inter_lt {s : ZMod p} {L : ℕ}
     coords_arithProg s (by grind), Nat.sub_add_cancel hkL] at this
 
 /-- A longest interval within `c` of `A`, in local coordinates. -/
-lemma IsMaxNearInterval.card_coords_symmDiff_le {s : ZMod p} {L : ℕ}
+private lemma IsMaxNearInterval.card_coords_symmDiff_le {s : ZMod p} {L : ℕ}
     (h : IsMaxNearInterval c A (s + L) M) (hLM : L + M ≤ p) :
     #(coords s A ∆ Ico L (L + M)) ≤ c := by
   obtain ⟨-, hAM, -⟩ := h
@@ -578,10 +577,10 @@ variable {p : ℕ}
 
 /-- The one-sided construction, on the side where `A` has at least as many points as `B` beside the
 longest intervals. -/
-lemma exists_left_end_of_card_le (hp : p.Prime) {A B : Finset (ZMod p)} {s r : ZMod p} {c L M N : ℕ}
-    (hA : IsMaxNearInterval c A (s + L) M) (hB : IsMaxNearInterval c B (r + L) N) (hM : 33 * c ≤ M)
-    (hN : 33 * c ≤ N) (hLM : L + M ≤ p) (hLN : L + N ≤ p) (hLp : 8 * (L + 33 * c) ≤ p)
-    (hAB : #(B ∩ arithProg r 1 L) ≤ #(A ∩ arithProg s 1 L)) :
+private lemma exists_left_end_of_card_le (hp : p.Prime) {A B : Finset (ZMod p)} {s r : ZMod p}
+    {c L M N : ℕ} (hA : IsMaxNearInterval c A (s + L) M) (hB : IsMaxNearInterval c B (r + L) N)
+    (hM : 33 * c ≤ M) (hN : 33 * c ≤ N) (hLM : L + M ≤ p) (hLN : L + N ≤ p)
+    (hLp : 8 * (L + 33 * c) ≤ p) (hAB : #(B ∩ arithProg r 1 L) ≤ #(A ∩ arithProg s 1 L)) :
     ∃ ℓA ≤ 33 * c, ∃ ℓB ≤ 33 * c,
       #(A ∩ arithProg s 1 (L + ℓA)) = #(B ∩ arithProg r 1 (L + ℓB)) ∧
       IsFarFromArithProg 64 (A ∩ arithProg s 1 (L + ℓA)) := by
@@ -596,7 +595,7 @@ lemma exists_left_end_of_card_le (hp : p.Prime) {A B : Finset (ZMod p)} {s r : Z
 /-- The one-sided construction: the left ends of the longest intervals within `c` of `A` and `B` can
 be moved inside by at most `33 * c` points so that the parts of `A` and `B` in the left ends have
 the same size and one of them is far from every arithmetic progression. -/
-lemma exists_left_end (hp : p.Prime) {A B : Finset (ZMod p)} {s r : ZMod p} {c L M N : ℕ}
+private lemma exists_left_end (hp : p.Prime) {A B : Finset (ZMod p)} {s r : ZMod p} {c L M N : ℕ}
     (hA : IsMaxNearInterval c A (s + L) M) (hB : IsMaxNearInterval c B (r + L) N) (hM : 33 * c ≤ M)
     (hN : 33 * c ≤ N) (hLM : L + M ≤ p) (hLN : L + N ≤ p) (hLp : 8 * (L + 33 * c) ≤ p) :
     ∃ ℓA ≤ 33 * c, ∃ ℓB ≤ 33 * c,
@@ -613,7 +612,7 @@ lemma exists_left_end (hp : p.Prime) {A B : Finset (ZMod p)} {s r : ZMod p} {c L
 
 /-- The right ends, beyond left ends of lengths `L + ℓA'` and `L + ℓB'`: the left ends of the
 reflections, read back through the reflection. -/
-lemma exists_right_end (hp : p.Prime) {A B : Finset (ZMod p)} {u v : ZMod p} {c L M N : ℕ}
+private lemma exists_right_end (hp : p.Prime) {A B : Finset (ZMod p)} {u v : ZMod p} {c L M N : ℕ}
     (hA : IsMaxNearInterval c A u M) (hB : IsMaxNearInterval c B v N) (hM : 66 * c ≤ M)
     (hN : 66 * c ≤ N) (hLM : L + M ≤ p) (hLN : L + N ≤ p) (hLp : 8 * (L + 33 * c) ≤ p)
     {ℓA' ℓB' : ℕ} (hℓA' : ℓA' ≤ 33 * c) (hℓB' : ℓB' ≤ 33 * c) :
@@ -641,14 +640,14 @@ lemma exists_right_end (hp : p.Prime) {A B : Finset (ZMod p)} {u v : ZMod p} {c 
 end LeftEnd
 
 /-- If `c ≤ γ * min a b` with `67 * γ ≤ 1`, then `67 * c ≤ min a b`. -/
-lemma sixty_seven_mul_le_min {γ : ℝ} (hγ : 67 * γ ≤ 1) {a b c : ℕ} (hc : c ≤ γ * min (a : ℝ) b) :
-    67 * c ≤ min a b := by
+private lemma sixty_seven_mul_le_min {γ : ℝ} (hγ : 67 * γ ≤ 1) {a b c : ℕ}
+    (hc : c ≤ γ * min (a : ℝ) b) : 67 * c ≤ min a b := by
   rify
   nlinarith [mul_nonneg (by linarith : 0 ≤ 1 - 67 * γ) (by positivity : 0 ≤ min (a : ℝ) b)]
 
 /-- The numerical facts behind Lemma 9: with `c ≤ γ * min a b`, the longest intervals have room for
 the inner ends, and the enlarged intervals fit in `ZMod p`. -/
-lemma sixty_six_mul_le_and_floor_add_le {p : ℕ} {β γ : ℝ} (hβ : β ≤ 1 / 1024) (hγ : 0 < γ)
+private lemma sixty_six_mul_le_and_floor_add_le {p : ℕ} {β γ : ℝ} (hβ : β ≤ 1 / 1024) (hγ : 0 < γ)
     (hγβ : 2 ^ 20 * γ ≤ β) {a b c M N : ℕ} (hab : a + b ≤ (1 - β) * p) (hc : c ≤ γ * min (a : ℝ) b)
     (hM : M ≤ a + c) (hN : N ≤ b + c) (haM : a ≤ M + c) (hbN : b ≤ N + c) :
     66 * c ≤ M ∧ 66 * c ≤ N ∧ 4 * ⌊β * p / 8⌋₊ + M + N ≤ p ∧ 8 * (⌊β * p / 8⌋₊ + 33 * c) ≤ p := by

@@ -9,6 +9,8 @@ public import LargeSumsetsFromSmallSubsets.NearCauchyDavenport.Progression
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Arithmetic progressions
@@ -37,7 +39,7 @@ under translation, reflection and multiplication by a unit.
   progression of common difference zero.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise
@@ -49,7 +51,7 @@ section AddCommMonoid
 variable {G : Type*} [AddCommMonoid G] [DecidableEq G]
 
 /-- The arithmetic progression `{a, a + d, …, a + (n - 1) • d}`. -/
-def arithProg (a d : G) (n : ℕ) : Finset G := (range n).image fun i ↦ a + i • d
+@[expose] def arithProg (a d : G) (n : ℕ) : Finset G := (range n).image fun i ↦ a + i • d
 
 lemma mem_arithProg {a d x : G} {n : ℕ} : x ∈ arithProg a d n ↔ ∃ i < n, a + i • d = x := by
   simp [arithProg]

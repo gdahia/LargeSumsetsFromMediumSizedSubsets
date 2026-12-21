@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import LargeSumsetsFromSubsets.CauchyDavenportBound.EndParts
 import LargeSumsetsFromSubsets.CauchyDavenportBound.FarParts
 import LargeSumsetsFromSubsets.CauchyDavenportBound.MiddleParts
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Theorem 1 for sets near intervals
@@ -27,7 +29,7 @@ These add up to `#A + #B - 1`.
   `(3 + 2 * ⌈192 / (α * β)⌉₊) * c₂` elements.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise symmDiff
@@ -38,7 +40,7 @@ variable {G : Type*} [DecidableEq G] [Add G]
 
 /-- If `Z ⊆ A₁ + B₁`, `A₂ + B₂` and `S ⊆ A₃ + B₃` are pairwise disjoint, then the unions
 `A₁ ∪ A₂ ∪ A₃` and `B₁ ∪ B₂ ∪ B₃` have at least `#Z + #(A₂ + B₂) + #S` sums. -/
-lemma card_add_card_add_card_le_card_add {A₁ A₂ A₃ B₁ B₂ B₃ Z S : Finset G}
+private lemma card_add_card_add_card_le_card_add {A₁ A₂ A₃ B₁ B₂ B₃ Z S : Finset G}
     (hZ : Z ⊆ A₁ + B₁) (hS : S ⊆ A₃ + B₃) (hZT : Disjoint Z (A₂ + B₂)) (hSZ : Disjoint S Z)
     (hST : Disjoint S (A₂ + B₂)) :
     #Z + #(A₂ + B₂) + #S ≤ #((A₁ ∪ A₂ ∪ A₃) + (B₁ ∪ B₂ ∪ B₃)) := by
@@ -57,7 +59,7 @@ variable {p : ℕ}
 
 /-- If `α * #B ≤ #A ≤ α⁻¹ * #B` with `0 < α ≤ 1`, then `α * #A` and `α * #B` are at most
 `min #A #B`. -/
-lemma mul_card_le_min_card {α : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1) {A B : Finset (ZMod p)}
+private lemma mul_card_le_min_card {α : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1) {A B : Finset (ZMod p)}
     (hAB : α * #B ≤ #A) (hBA : #A ≤ α⁻¹ * #B) :
     α * #A ≤ min (#A : ℝ) #B ∧ α * #B ≤ min (#A : ℝ) #B :=
   ⟨le_min (mul_le_of_le_one_left (Nat.cast_nonneg _) hα₁) ((le_inv_mul_iff₀ hα).1 hBA),

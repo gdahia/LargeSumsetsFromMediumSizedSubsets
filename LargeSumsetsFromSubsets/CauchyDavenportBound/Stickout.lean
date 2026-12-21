@@ -9,6 +9,8 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Sums that stick out of a set
@@ -25,7 +27,7 @@ asks for `8 * #X, 8 * #W ≤ #Y < p / 2` instead, and samples at random.
 * `LargeSumsetsFromSubsets.exists_subsets_min_le_card_biUnion_add_sdiff`: Corollary 11.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise
@@ -33,7 +35,7 @@ open scoped Pointwise
 namespace LargeSumsetsFromSubsets
 
 /-- Adding `B` to `A` adds the points of `B` outside `W ∪ A` to the points of `A` outside `W`. -/
-lemma card_union_sdiff {α : Type*} [DecidableEq α] (A B W : Finset α) :
+private lemma card_union_sdiff {α : Type*} [DecidableEq α] (A B W : Finset α) :
     #((A ∪ B) \ W) = #(A \ W) + #(B \ (W ∪ A)) := by
   rw [← card_union_of_disjoint (disjoint_left.2 (by simp_all))]
   congr 1
@@ -44,7 +46,7 @@ variable {G : Type*} [DecidableEq G] [AddCommGroup G]
 
 /-- Double counting the pairs `(x, y) ∈ X × Y` with `x + y ∉ V`: the translates `X + {y}`, `y ∈ Y`,
 have as many points outside `V` as there are such pairs. -/
-lemma sum_card_add_singleton_sdiff (X Y V : Finset G) :
+private lemma sum_card_add_singleton_sdiff (X Y V : Finset G) :
     ∑ y ∈ Y, #((X + {y}) \ V) = ∑ x ∈ X, #{y ∈ Y | x + y ∉ V} := by
   simp_rw [card_filter]
   rw [sum_comm]
@@ -56,7 +58,7 @@ lemma sum_card_add_singleton_sdiff (X Y V : Finset G) :
 
 /-- Counting the pairs `(x, y) ∈ X × Y` with `x + y ∉ V` along `y`: the translates `X + {y}`,
 `y ∈ Y`, have together at least `#X * (#Y - #V)` points outside `V`. -/
-lemma card_mul_card_le_sum_card_add_singleton_sdiff (X Y V : Finset G) :
+private lemma card_mul_card_le_sum_card_add_singleton_sdiff (X Y V : Finset G) :
     #X * #Y ≤ ∑ y ∈ Y, #((X + {y}) \ V) + #X * #V := by
   rw [sum_card_add_singleton_sdiff, ← sum_const_nat (fun _ _ ↦ rfl),
     ← sum_const_nat (fun _ _ ↦ rfl), ← sum_add_distrib]
@@ -67,7 +69,7 @@ lemma card_mul_card_le_sum_card_add_singleton_sdiff (X Y V : Finset G) :
 
 /-- If `2 * #V ≤ #Y` and `Y` is nonempty, some translate `X + {y}`, `y ∈ Y`, has at least `#X / 2`
 points outside `V`. -/
-lemma exists_card_le_two_mul_card_add_singleton_sdiff (X : Finset G) {Y V : Finset G}
+private lemma exists_card_le_two_mul_card_add_singleton_sdiff (X : Finset G) {Y V : Finset G}
     (hY : Y.Nonempty) (hV : 2 * #V ≤ #Y) : ∃ y ∈ Y, #X ≤ 2 * #((X + {y}) \ V) := by
   refine exists_le_of_sum_le hY ?_
   rw [sum_const_nat (fun _ _ ↦ rfl), ← mul_sum]
@@ -75,7 +77,7 @@ lemma exists_card_le_two_mul_card_add_singleton_sdiff (X : Finset G) {Y V : Fins
 
 /-- The greedy step of Lemma 10, iterated `j ≤ #Y` times: if `2 * #W + 2 * k ≤ #Y`, then at most `j`
 elements of `Y` give at least `min (2 * k) (j * #X) / 2` sums with `X` outside `W`. -/
-lemma exists_subset_min_le_two_mul_card_add_sdiff (X : Finset G) {Y W : Finset G} {k j : ℕ}
+private lemma exists_subset_min_le_two_mul_card_add_sdiff (X : Finset G) {Y W : Finset G} {k j : ℕ}
     (hj : j ≤ #Y) (hY : 2 * #W + 2 * k ≤ #Y) :
     ∃ Y' ⊆ Y, #Y' ≤ j ∧ min (2 * k) (j * #X) ≤ 2 * #((X + Y') \ W) := by
   induction j with
@@ -108,9 +110,9 @@ lemma exists_subset_two_mul_card_le_card_add_sdiff {X Y W : Finset G} {cX cY : �
 outside `W`, and `X` and `Y` satisfy the hypotheses of Lemma 10 with `W` enlarged by `M` points,
 then some `X' ⊆ X` and `Y' ⊆ Y` with at most `cX` and `cY` elements bring the number of sums outside
 `W` to at least `min M (2 * #X + t)`. -/
-lemma exists_subset_min_le_card_sdiff_add_card_add_sdiff {X Y W U : Finset G} {cX cY M t : ℕ}
-    (hcY : cY ≤ #Y) (hc : 16 * #X ≤ min cX #X * cY) (hY : 2 * (#W + M) + 4 * #X ≤ #Y)
-    (hU : min M t ≤ #(U \ W)) :
+private lemma exists_subset_min_le_card_sdiff_add_card_add_sdiff {X Y W U : Finset G}
+    {cX cY M t : ℕ} (hcY : cY ≤ #Y) (hc : 16 * #X ≤ min cX #X * cY)
+    (hY : 2 * (#W + M) + 4 * #X ≤ #Y) (hU : min M t ≤ #(U \ W)) :
     ∃ X' ⊆ X, #X' ≤ cX ∧ ∃ Y' ⊆ Y, #Y' ≤ cY ∧
       min M (2 * #X + t) ≤ #(U \ W) + #((X' + Y') \ (W ∪ U)) := by
   by_cases hUW : M ≤ #(U \ W)

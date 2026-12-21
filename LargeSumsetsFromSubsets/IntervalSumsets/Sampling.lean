@@ -15,6 +15,8 @@ import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Samples of residue classes with large sumsets
@@ -42,8 +44,7 @@ prescribed sizes have larger sumsets.
 
 ## Main definitions
 
-* `sampleResidues r₀ ξ`: the residues `r₀` and `ξ i` of the classes in the sample of `X`.
-* `sampleX`: the sample of `X`.
+* `sampleX`: the sample of `X`, the classes `r₀` and `ξ i` of `X`.
 * `sampleY`: the sample of `Y` adapted to the sample of `X`.
 
 ## Main statements
@@ -53,7 +54,7 @@ prescribed sizes have larger sumsets.
 * `exists_subset_card_eq_of_le_card_add`: padding samples to prescribed sizes.
 -/
 
-@[expose] public section
+public section
 
 open Finset Fintype
 open scoped BigOperators Pointwise
@@ -64,8 +65,9 @@ namespace LargeSumsetsFromSubsets
 
 /-- If `X' + Y'` misses `#X + #Y - 1` by at most `j`, then adding at most `j` elements of `X` to
 `X'` and of `Y` to `Y'` gives a sumset of size at least `#X + #Y - 1`. -/
-lemma exists_superset_card_add_le_card_add {X Y X' Y' : Finset ℤ} {j : ℕ} (hX : X.Nonempty)
-    (hY : Y.Nonempty) (hX' : X' ⊆ X) (hY' : Y' ⊆ Y) (h : #X + #Y ≤ #(X' + Y') + j + 1) :
+private lemma exists_superset_card_add_le_card_add {X Y X' Y' : Finset ℤ} {j : ℕ}
+    (hX : X.Nonempty) (hY : Y.Nonempty) (hX' : X' ⊆ X) (hY' : Y' ⊆ Y)
+    (h : #X + #Y ≤ #(X' + Y') + j + 1) :
     ∃ X'' Y'', X' ⊆ X'' ∧ X'' ⊆ X ∧ #X'' ≤ #X' + j ∧ Y' ⊆ Y'' ∧ Y'' ⊆ Y ∧
       #Y'' ≤ #Y' + j ∧ #X + #Y ≤ #(X'' + Y'') + 1 := by
   induction j generalizing X' Y' with
@@ -103,8 +105,8 @@ lemma exists_subset_card_eq_of_le_card_add {X Y X' Y' : Finset ℤ} {c₁ c₂ j
 
 /-- A nonnegative function which is at least `V` outside `t ⊆ s` has expectation over `s` at least
 `(#s - #t) / #s * V`. -/
-lemma mul_le_expect_of_le_of_mem_sdiff {ι : Type*} [DecidableEq ι] {s t : Finset ι} {f : ι → ℝ}
-    {V : ℝ} (hts : t ⊆ s) (hf₀ : ∀ i ∈ s, 0 ≤ f i) (hf : ∀ i ∈ s \ t, V ≤ f i) :
+private lemma mul_le_expect_of_le_of_mem_sdiff {ι : Type*} [DecidableEq ι] {s t : Finset ι}
+    {f : ι → ℝ} {V : ℝ} (hts : t ⊆ s) (hf₀ : ∀ i ∈ s, 0 ≤ f i) (hf : ∀ i ∈ s \ t, V ≤ f i) :
     (#s - #t) / #s * V ≤ 𝔼 i ∈ s, f i := by
   rw [Finset.expect_eq_sum_div_card, div_mul_eq_mul_div]
   gcongr
@@ -119,18 +121,18 @@ lemma mul_le_expect_of_le_of_mem_sdiff {ι : Type*} [DecidableEq ι] {s t : Fins
 variable {d t : ℕ} {X Y : Finset ℤ} {r₀ x y : ZMod d} {ξ : Fin t → ZMod d}
 
 /-- The residues of the classes in the sample of `X` for `ξ`: `r₀` and the `ξ i`. -/
-def sampleResidues (r₀ : ZMod d) (ξ : Fin t → ZMod d) : Finset (ZMod d) :=
+private def sampleResidues (r₀ : ZMod d) (ξ : Fin t → ZMod d) : Finset (ZMod d) :=
   insert r₀ (univ.image ξ)
 
 /-- The residue `r₀` is in every sample. -/
-lemma mem_sampleResidues_self : r₀ ∈ sampleResidues r₀ ξ := mem_insert_self _ _
+private lemma mem_sampleResidues_self : r₀ ∈ sampleResidues r₀ ξ := mem_insert_self _ _
 
 /-- The residues `ξ i` are in the sample for `ξ`. -/
-lemma mem_sampleResidues (i : Fin t) : ξ i ∈ sampleResidues r₀ ξ :=
+private lemma mem_sampleResidues (i : Fin t) : ξ i ∈ sampleResidues r₀ ξ :=
   mem_insert_of_mem (mem_image_of_mem ξ (mem_univ i))
 
 /-- A sample has at most `t + 1` residues. -/
-lemma card_sampleResidues_le : #(sampleResidues r₀ ξ) ≤ t + 1 := by
+private lemma card_sampleResidues_le : #(sampleResidues r₀ ξ) ≤ t + 1 := by
   grw [sampleResidues, card_insert_le, card_image_le, card_univ, Fintype.card_fin]
 
 /-- The sample of `X`: the union of the classes `r₀` and `ξ i` of `X` modulo `d`. -/
@@ -142,7 +144,7 @@ lemma sampleX_subset : sampleX d X r₀ ξ ⊆ X :=
   biUnion_subset.2 fun _ _ ↦ residueClass_subset _ _
 
 /-- The classes of `X` at the residues of the sample lie in the sample of `X`. -/
-lemma residueClass_subset_sampleX (hx : x ∈ sampleResidues r₀ ξ) :
+private lemma residueClass_subset_sampleX (hx : x ∈ sampleResidues r₀ ξ) :
     residueClass d x X ⊆ sampleX d X r₀ ξ :=
   subset_biUnion_of_mem (fun x ↦ residueClass d x X) hx
 
@@ -162,7 +164,7 @@ def sampleY (d : ℕ) (E : Finset (ZMod d)) (G : ZMod d → ZMod d → Finset �
 
 /-- For `y ∈ E` and a residue `x` of the sample, the set `G x y` put back in the class `y` lies in
 the sample of `Y`. -/
-lemma toResidueClass_subset_sampleY (hy : y ∈ E) (hx : x ∈ sampleResidues r₀ ξ) :
+private lemma toResidueClass_subset_sampleY (hy : y ∈ E) (hx : x ∈ sampleResidues r₀ ξ) :
     toResidueClass d y (G x y) ⊆ sampleY d E G r₀ ξ := by
   grw [subset_biUnion_of_mem (fun x ↦ G x y) hx]
   exact subset_biUnion_of_mem
@@ -187,8 +189,8 @@ lemma card_sampleY_le {c : ℕ} (hG : ∀ x y, #(G x y) ≤ c) :
 
 /-- If the class `x` of `X` lies in `S`, `x` is a residue of the sample and `y ∈ E`, the bound for
 `G x y` bounds the class `x + y` of `S + sampleY d E G r₀ ξ`. -/
-lemma le_card_residueClass_add_sampleY {S : Finset ℤ} (hS : residueClass d x X ⊆ S) (hy : y ∈ E)
-    (hx : x ∈ sampleResidues r₀ ξ)
+private lemma le_card_residueClass_add_sampleY {S : Finset ℤ} (hS : residueClass d x X ⊆ S)
+    (hy : y ∈ E) (hx : x ∈ sampleResidues r₀ ξ)
     (hG : #(rescaledClass d x X) + #(rescaledClass d y Y) - 1 ≤
       (#(rescaledClass d x X + G x y) : ℝ)) :
     #(rescaledClass d x X) + #(rescaledClass d y Y) - 1 ≤
@@ -198,8 +200,8 @@ lemma le_card_residueClass_add_sampleY {S : Finset ℤ} (hS : residueClass d x X
       (toResidueClass_subset_sampleY hy hx)]
 
 /-- The bound for a residue `z` with `z - r₀ ∈ E`: the class `r₀` of `X` is in every sample. -/
-lemma le_expect_card_residueClass_of_sub_mem (hr₀ : r₀ ∈ EX) {z : ZMod d} (hz : z - r₀ ∈ E)
-    (hG : ∀ y ∈ E, ∀ x ∈ EX,
+private lemma le_expect_card_residueClass_of_sub_mem (hr₀ : r₀ ∈ EX) {z : ZMod d}
+    (hz : z - r₀ ∈ E) (hG : ∀ y ∈ E, ∀ x ∈ EX,
       #(rescaledClass d x X) + #(rescaledClass d y Y) - 1 ≤ (#(rescaledClass d x X + G x y) : ℝ)) :
     #(rescaledClass d r₀ X) + #(rescaledClass d (z - r₀) Y) - 1 ≤
       𝔼 ξ ∈ piFinset fun _ : Fin t ↦ EX,
@@ -211,12 +213,12 @@ lemma le_expect_card_residueClass_of_sub_mem (hr₀ : r₀ ∈ EX) {z : ZMod d} 
 
 /-- If `1 - ε ≤ ρ`, `0 ≤ ε`, `0 ≤ S`, `ε * S ≤ (1 - ε) * g` and `1 ≤ g`, then
 `S - 1 ≤ ρ * (S + g - 1)`. -/
-lemma sub_one_le_mul_add_sub_one {ρ ε S g : ℝ} (hρ : 1 - ε ≤ ρ) (hS : 0 ≤ S)
+private lemma sub_one_le_mul_add_sub_one {ρ ε S g : ℝ} (hρ : 1 - ε ≤ ρ) (hS : 0 ≤ S)
     (hε : ε * S ≤ (1 - ε) * g) (hε₀ : 0 ≤ ε) (hg : 1 ≤ g) : S - 1 ≤ ρ * (S + g - 1) := by
   nlinarith [mul_le_mul_of_nonneg_right hρ (by linarith : 0 ≤ S + g - 1)]
 
 /-- If `z - ξ i ∈ EY'` for some `i`, the class `z` of the sumset of the samples gains `g`. -/
-lemma add_sub_one_le_card_residueClass (hEY : EY' ⊆ E) {z : ZMod d} {g : ℝ}
+private lemma add_sub_one_le_card_residueClass (hEY : EY' ⊆ E) {z : ZMod d} {g : ℝ}
     (hG : ∀ y ∈ E, ∀ x ∈ EX,
       #(rescaledClass d x X) + #(rescaledClass d y Y) - 1 ≤ (#(rescaledClass d x X + G x y) : ℝ))
     (hgain : ∀ x ∈ EX, ∀ y ∈ EY', #(rescaledClass d r₀ X) + #(rescaledClass d (z - r₀) Y) + g ≤
@@ -232,8 +234,8 @@ lemma add_sub_one_le_card_residueClass (hEY : EY' ⊆ E) {z : ZMod d} {g : ℝ}
 
 /-- The bound for a residue `z` with `z - r₀ ∉ E`. With probability at least `1 - ε` some `ξ i` has
 `z - ξ i ∈ EY'`, and then the class `z` of the sumset gains `g`. -/
-lemma le_expect_card_residueClass_of_sub_notMem (hr₀ : r₀ ∈ EX) (hEY : EY' ⊆ E) {z : ZMod d}
-    {g ε : ℝ}
+private lemma le_expect_card_residueClass_of_sub_notMem (hr₀ : r₀ ∈ EX) (hEY : EY' ⊆ E)
+    {z : ZMod d} {g ε : ℝ}
     (hG : ∀ y ∈ E, ∀ x ∈ EX,
       #(rescaledClass d x X) + #(rescaledClass d y Y) - 1 ≤ (#(rescaledClass d x X + G x y) : ℝ))
     (hgain : ∀ x ∈ EX, ∀ y ∈ EY', #(rescaledClass d r₀ X) + #(rescaledClass d (z - r₀) Y) + g ≤
@@ -266,14 +268,15 @@ lemma card_le_mul_card_rescaledClass
   simp
 
 /-- The sizes of the classes `z - r₀` of `Y` add up to `#Y`. -/
-lemma sum_card_rescaledClass_sub (r₀ : ZMod d) (Y : Finset ℤ) :
+private lemma sum_card_rescaledClass_sub (r₀ : ZMod d) (Y : Finset ℤ) :
     ∑ z, (#(rescaledClass d (z - r₀) Y) : ℝ) = #Y := by
   rw [← sum_card_rescaledClass (d := d) Y, Nat.cast_sum]
   exact Fintype.sum_equiv (Equiv.subRight r₀) _ _ fun _ ↦ rfl
 
 /-- If the class `r₀` of `X` is the largest, then `#X + #Y - d` is at most the sum over `z` of
 `#(rescaledClass d r₀ X) + #(rescaledClass d (z - r₀) Y) - 1`. -/
-lemma card_add_card_sub_le_sum (hmax : ∀ r, #(rescaledClass d r X) ≤ #(rescaledClass d r₀ X)) :
+private lemma card_add_card_sub_le_sum
+    (hmax : ∀ r, #(rescaledClass d r X) ≤ #(rescaledClass d r₀ X)) :
     #X + #Y - d ≤ ∑ z, (#(rescaledClass d r₀ X) + #(rescaledClass d (z - r₀) Y) - 1 : ℝ) := by
   rw [sum_sub_distrib, sum_add_distrib, sum_card_rescaledClass_sub]
   simp only [sum_const, card_univ, ZMod.card, nsmul_eq_mul, mul_one]

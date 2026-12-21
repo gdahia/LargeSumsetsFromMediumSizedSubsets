@@ -5,11 +5,15 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import LargeSumsetsFromSubsets.ArithmeticProgression.Basic
 public import Mathlib.Basic.Real.Basic
 import LargeSumsetsFromSubsets.CauchyDavenportBound.Dilation
 import LargeSumsetsFromSubsets.CauchyDavenportBound.EndParts
 import LargeSumsetsFromSubsets.CauchyDavenportStability
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Defs
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The stability step
@@ -28,7 +32,7 @@ Theorem 1 for such sets gives subsets with at most `c₁` and `c₂` elements.
   `c₂` elements.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise symmDiff
@@ -47,14 +51,14 @@ lemma exists_subset_card_eq_of_card_le {G : Type*} [AddCommGroup G] [DecidableEq
   exact ⟨A'', hA'', B'', hB'', rfl, rfl, hk.trans (card_le_card (add_subset_add hA'A'' hB'B''))⟩
 
 /-- Dividing `c` by `N ≤ c` loses at most a factor `2`: `c ≤ 2 * N * (c / N)`. -/
-lemma le_two_mul_mul_div {c N : ℕ} (hN : 0 < N) (h : N ≤ c) : c ≤ 2 * N * (c / N) := by
+private lemma le_two_mul_mul_div {c N : ℕ} (hN : 0 < N) (h : N ≤ c) : c ≤ 2 * N * (c / N) := by
   nlinarith [Nat.lt_div_mul_add (a := c) hN, Nat.div_pos h hN]
 
 /-- If `4 * N ^ 2 * C * M ≤ c₁ * c₂` with `c₁, c₂ ≤ M`, `0 < M` and `1 ≤ C`, then the quotients
 `q₁ = c₁ / N` and `q₂ = c₂ / N` satisfy `C * M ≤ q₁ * q₂`, `C ≤ q₁` and `C ≤ q₂`, and `c₁` and
 `c₂` are at least `2`. -/
-lemma mul_le_div_mul_div_of_four_mul_sq_mul_le {c₁ c₂ N : ℕ} {C M : ℝ} (hN : 0 < N) (hC : 1 ≤ C)
-    (hM : 0 < M) (hc₁M : c₁ ≤ M) (hc₂M : c₂ ≤ M) (hc : 4 * N ^ 2 * C * M ≤ c₁ * c₂) :
+private lemma mul_le_div_mul_div_of_four_mul_sq_mul_le {c₁ c₂ N : ℕ} {C M : ℝ} (hN : 0 < N)
+    (hC : 1 ≤ C) (hM : 0 < M) (hc₁M : c₁ ≤ M) (hc₂M : c₂ ≤ M) (hc : 4 * N ^ 2 * C * M ≤ c₁ * c₂) :
     C * M ≤ (c₁ / N : ℕ) * (c₂ / N : ℕ) ∧ C ≤ (c₁ / N : ℕ) ∧ C ≤ (c₂ / N : ℕ) ∧ 2 ≤ c₁ ∧
       2 ≤ c₂ := by
   have hNC : 1 ≤ (N : ℝ) ^ 2 * C := one_le_mul_of_one_le_of_one_le
@@ -79,7 +83,7 @@ variable {p : ℕ}
 that if no subsets of `A` and `B` with at most `c₁` and `c₂` elements have `#A + #B - 1` sums, then
 `A` and `B` are within `γ * min #A #B` of arithmetic progressions with the same nonzero common
 difference. -/
-lemma exists_arithProg_of_forall_card_add_lt_card_add_sub_one {α β γ : ℝ} (hα : 0 < α)
+private lemma exists_arithProg_of_forall_card_add_lt_card_add_sub_one {α β γ : ℝ} (hα : 0 < α)
     (hβ : 0 < β) (hγ : 0 < γ) :
     ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (A B : Finset (ZMod p)) (c₁ c₂ : ℕ),
       1 ≤ c₁ → c₁ ≤ #A → 1 ≤ c₂ → c₂ ≤ #B → c * max (#A : ℝ) #B ≤ c₁ * c₂ →

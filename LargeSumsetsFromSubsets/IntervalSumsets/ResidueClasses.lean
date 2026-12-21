@@ -7,8 +7,6 @@ module
 
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Data.Int.Interval
-public import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
@@ -16,6 +14,10 @@ import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.ZMod.Defs
+import Mathlib.Data.ZMod.Basic
+import Mathlib.Tactic.Lemma
 
 /-!
 # Residue classes of sets of integers
@@ -28,7 +30,6 @@ interval of length `m` are intervals of length about `m / d`.
 ## Main definitions
 
 * `residueClass d r S`: the elements of `S` congruent to `r` modulo `d`.
-* `residueClassEmbedding d r`: the map `q ↦ d * q + r.val` from `ℤ` onto the residue class `r`.
 * `rescaledClass d r S`: the residue class `r` of `S` rescaled to `ℤ`, the `q` with
   `d * q + r.val ∈ S`.
 * `toResidueClass d r T`: the image of `T` in the residue class `r`.
@@ -45,7 +46,7 @@ interval of length `m` are intervals of length about `m / d`.
   interval inside the class whose endpoints belong to it.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise symmDiff
@@ -59,7 +60,7 @@ def residueClass (d : ℕ) (r : ZMod d) (S : Finset ℤ) : Finset ℤ := {s ∈ 
 
 /-- Membership in a residue class. -/
 @[simp]
-lemma mem_residueClass {r : ZMod d} {S : Finset ℤ} {s : ℤ} :
+private lemma mem_residueClass {r : ZMod d} {S : Finset ℤ} {s : ℤ} :
     s ∈ residueClass d r S ↔ s ∈ S ∧ (s : ZMod d) = r :=
   mem_filter
 
@@ -68,7 +69,7 @@ lemma residueClass_subset (r : ZMod d) (S : Finset ℤ) : residueClass d r S ⊆
   filter_subset _ _
 
 /-- The map `q ↦ d * q + r.val`, a bijection from `ℤ` onto the residue class `r` modulo `d`. -/
-def residueClassEmbedding (d : ℕ) (r : ZMod d) (q : ℤ) : ℤ := d * q + r.val
+private def residueClassEmbedding (d : ℕ) (r : ZMod d) (q : ℤ) : ℤ := d * q + r.val
 
 /-- The image of `T` in the residue class `r` modulo `d`. -/
 def toResidueClass (d : ℕ) (r : ZMod d) (T : Finset ℤ) : Finset ℤ :=
@@ -83,18 +84,19 @@ lemma toResidueClass_mono {r : ZMod d} {T T' : Finset ℤ} (h : T ⊆ T') :
 variable [NeZero d]
 
 /-- The map `q ↦ d * q + r.val` is injective. -/
-lemma residueClassEmbedding_injective (r : ZMod d) : (residueClassEmbedding d r).Injective := by
+private lemma residueClassEmbedding_injective (r : ZMod d) :
+    (residueClassEmbedding d r).Injective := by
   intro q q' h
   simpa [residueClassEmbedding, NeZero.ne d] using h
 
 /-- The map `q ↦ d * q + r.val` takes values in the residue class `r`. -/
 @[simp]
-lemma intCast_residueClassEmbedding (r : ZMod d) (q : ℤ) :
+private lemma intCast_residueClassEmbedding (r : ZMod d) (q : ℤ) :
     ((residueClassEmbedding d r q : ℤ) : ZMod d) = r := by
   simp [residueClassEmbedding]
 
 /-- Every integer `s` is `d * (s / d)` plus the representative of its residue. -/
-lemma residueClassEmbedding_intCast_ediv (s : ℤ) :
+private lemma residueClassEmbedding_intCast_ediv (s : ℤ) :
     residueClassEmbedding d (s : ZMod d) (s / d) = s := by
   rw [residueClassEmbedding, ZMod.val_intCast]
   exact Int.mul_ediv_add_emod s d
@@ -107,7 +109,7 @@ variable {r x y : ZMod d} {S T A B : Finset ℤ} {q : ℤ}
 
 /-- Membership in a rescaled residue class. -/
 @[simp]
-lemma mem_rescaledClass : q ∈ rescaledClass d r S ↔ residueClassEmbedding d r q ∈ S :=
+private lemma mem_rescaledClass : q ∈ rescaledClass d r S ↔ residueClassEmbedding d r q ∈ S :=
   mem_preimage
 
 /-- Putting a set in a residue class preserves its size. -/
@@ -156,7 +158,7 @@ lemma toResidueClass_subset (h : T ⊆ rescaledClass d r S) : toResidueClass d r
 
 omit [NeZero d] in
 /-- A sum of images in the classes `x` and `y` is an affine image of the sumset. -/
-lemma toResidueClass_add_toResidueClass (x y : ZMod d) (A B : Finset ℤ) :
+private lemma toResidueClass_add_toResidueClass (x y : ZMod d) (A B : Finset ℤ) :
     toResidueClass d x A + toResidueClass d y B =
       (A + B).image fun q : ℤ ↦ d * q + (x.val + y.val) := by
   ext s
@@ -190,7 +192,7 @@ lemma toResidueClass_add_toResidueClass_subset (hA : toResidueClass d x A ⊆ S)
 variable {a b : ℤ} {m n : ℕ}
 
 /-- Membership in a rescaled residue class of an interval. -/
-lemma mem_rescaledClass_Ico :
+private lemma mem_rescaledClass_Ico :
     q ∈ rescaledClass d r (Ico a (a + m)) ↔ a ≤ d * q + r.val ∧ d * q + r.val < a + m := by
   simp [residueClassEmbedding]
 
@@ -224,7 +226,7 @@ lemma rescaledClass_Ico_subset :
   constructor <;> nlinarith [val_lt_cast r, intCast_pos (d := d)]
 
 /-- The rescaled class of `Ico a (a + m)` contains an interval of length `m / d - 1`. -/
-lemma Ico_subset_rescaledClass_Ico :
+private lemma Ico_subset_rescaledClass_Ico :
     Ico (a / d + 1) (a / d + (m / d : ℕ)) ⊆ rescaledClass d r (Ico a (a + m)) := by
   intro q hq
   obtain ⟨h₁, h₂⟩ := mem_Ico.1 hq
@@ -244,8 +246,8 @@ lemma le_card_rescaledClass_Ico_add_one : m / d ≤ #(rescaledClass d r (Ico a (
   grind
 
 /-- The rescaled class of an interval is an interval. -/
-lemma Icc_subset_rescaledClass_Ico {q₁ q₂ : ℤ} (h₁ : q₁ ∈ rescaledClass d r (Ico b (b + n)))
-    (h₂ : q₂ ∈ rescaledClass d r (Ico b (b + n))) :
+private lemma Icc_subset_rescaledClass_Ico {q₁ q₂ : ℤ}
+    (h₁ : q₁ ∈ rescaledClass d r (Ico b (b + n))) (h₂ : q₂ ∈ rescaledClass d r (Ico b (b + n))) :
     Icc q₁ q₂ ⊆ rescaledClass d r (Ico b (b + n)) := by
   intro q hq
   rw [mem_Icc] at hq
@@ -254,7 +256,7 @@ lemma Icc_subset_rescaledClass_Ico {q₁ q₂ : ℤ} (h₁ : q₁ ∈ rescaledCl
 
 /-- A subset of the rescaled class of `Ico a (a + m)` has at most two points outside
 `Ico (a / d) (a / d + m / d)`. -/
-lemma card_sdiff_Ico_le_two (hA : A ⊆ rescaledClass d r (Ico a (a + m))) :
+private lemma card_sdiff_Ico_le_two (hA : A ⊆ rescaledClass d r (Ico a (a + m))) :
     #(A \ Ico (a / d) (a / d + (m / d : ℕ))) ≤ 2 := by
   grw [card_le_card (t := Ico (a / d + (m / d : ℕ)) (a / d + (m / d : ℕ) + 2)) ?_]
   · simp
@@ -264,7 +266,7 @@ lemma card_sdiff_Ico_le_two (hA : A ⊆ rescaledClass d r (Ico a (a + m))) :
 
 /-- The interval `Ico (a / d) (a / d + m / d)` has at most one point outside the rescaled class of
 `Ico a (a + m)`. -/
-lemma card_Ico_sdiff_le_add_one :
+private lemma card_Ico_sdiff_le_add_one :
     #(Ico (a / d) (a / d + (m / d : ℕ)) \ A) ≤ #(rescaledClass d r (Ico a (a + m)) \ A) + 1 := by
   grw [card_le_card (t := (rescaledClass d r (Ico a (a + m)) \ A) ∪ {a / d}) ?_, card_union_le,
     card_singleton]
@@ -286,7 +288,7 @@ lemma card_symmDiff_Ico_le (hA : A ⊆ rescaledClass d r (Ico a (a + m))) :
   grind
 
 /-- A nonempty finite set of integers lies in an interval whose endpoints belong to it. -/
-lemma exists_subset_Ico_of_nonempty (hB : B.Nonempty) :
+private lemma exists_subset_Ico_of_nonempty (hB : B.Nonempty) :
     ∃ (y : ℤ) (n : ℕ), B ⊆ Ico y (y + n) ∧ y ∈ B ∧ y + n - 1 ∈ B := by
   refine ⟨B.min' hB, (B.max' hB - B.min' hB + 1).toNat, ?_, min'_mem _ _, ?_⟩
   · intro s hs

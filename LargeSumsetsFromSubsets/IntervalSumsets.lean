@@ -18,6 +18,7 @@ import Mathlib.Tactic.Bound
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.MetricSpace.Bounded
+import Mathlib.Tactic.Lemma
 
 /-!
 # Small subsets of sets close to intervals
@@ -35,22 +36,16 @@ bounded subset `G x y` of the class `y` of `Y` that is good for the class `x`. T
 family of subsets for each class `y`, good for every `x`. Here the sample of `Y` is the union of the
 sets `G x y` over the classes `x` of the sample of `X` and the dense classes `y` of `Y`, which
 multiplies its size by `t + 1`. Every class of the sumset is then large in expectation, and `d - 1`
-more elements of `X` and of `Y` complete the sumset.
-
-## Main definitions
-
-* `denseResidues d a m X θ`: the residues `r` modulo `d` such that the class `r` of `X` is dense at
-  level `θ`, that is, misses at most `θ` points of the class `r` of `Ico a (a + m)`.
-* `liftFrom x`: the lift `u ↦ (u - x).val` of `ZMod p` to `ℤ`.
+more elements of `X` and of `Y` complete the sumset. The theorem is proved in `ℤ` and transferred to
+intervals of `ZMod p` by the lift `u ↦ (u - x).val`.
 
 ## Main statements
 
-* `exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_Ico`: Theorem 8 in `ℤ`.
 * `exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_arithProg`: Theorem 8 for
   intervals of `ZMod p` with `#I + #J ≤ p`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Fintype
 open scoped BigOperators Pointwise symmDiff
@@ -60,12 +55,12 @@ namespace LargeSumsetsFromSubsets
 /-! ### Elementary bounds -/
 
 /-- If `128 ≤ γ₀ * l` with `0 < γ₀ ≤ 1`, then `γ₀ * l ≤ l`. -/
-lemma mul_le_self_of_le_mul {γ₀ l : ℝ} (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hl : 128 ≤ γ₀ * l) :
+private lemma mul_le_self_of_le_mul {γ₀ l : ℝ} (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hl : 128 ≤ γ₀ * l) :
     γ₀ * l ≤ l :=
   mul_le_of_le_one_left (pos_of_mul_pos_right (by linarith) hγ₀.le).le hγ₀₁
 
 /-- If `128 / γ₀ ≤ K` and `(K + 1) * d` is at most `m` and `n`, then `128 ≤ γ₀ * (min m n / d)`. -/
-lemma le_mul_min_div_of_mul_le {γ₀ : ℝ} {K d m n : ℕ} (hγ₀ : 0 < γ₀) (hd : 0 < d)
+private lemma le_mul_min_div_of_mul_le {γ₀ : ℝ} {K d m n : ℕ} (hγ₀ : 0 < γ₀) (hd : 0 < d)
     (hK : 128 / γ₀ ≤ K) (hm : (K + 1) * d ≤ m) (hn : (K + 1) * d ≤ n) :
     128 ≤ γ₀ * (min (m : ℝ) n / d) := by
   have h : ((K : ℝ) + 1) * d ≤ min (m : ℝ) n := le_min (by exact_mod_cast hm) (by exact_mod_cast hn)
@@ -77,7 +72,7 @@ lemma le_mul_min_div_of_mul_le {γ₀ : ℝ} {K d m n : ℕ} (hγ₀ : 0 < γ₀
 `α * v ≤ u`, `α * u ≤ v` and `128 ≤ γ₀ * min u v`. If `u - 1 ≤ μ ≤ u` and
 `v - 2 - γ₀ * min u v / 4 ≤ ν ≤ v + 2`, then `γ₀ * min u v / 4 ≤ γ₀ * min μ ν`, `α / 2 * ν ≤ μ` and
 `μ ≤ (α / 2)⁻¹ * ν`. -/
-lemma le_mul_min_and_mul_le {α γ₀ u v μ ν : ℝ} (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α)
+private lemma le_mul_min_and_mul_le {α γ₀ u v μ ν : ℝ} (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α)
     (hα₁ : α ≤ 1) (hαv : α * v ≤ u) (hαu : α * u ≤ v) (hl : 128 ≤ γ₀ * min u v) (hμ₁ : u - 1 ≤ μ)
     (hμ₂ : μ ≤ u) (hν₁ : v - 2 - γ₀ * min u v / 4 ≤ ν) (hν₂ : ν ≤ v + 2) :
     γ₀ * min u v / 4 ≤ γ₀ * min μ ν ∧ α / 2 * ν ≤ μ ∧ μ ≤ (α / 2)⁻¹ * ν := by
@@ -93,13 +88,13 @@ lemma le_mul_min_and_mul_le {α γ₀ u v μ ν : ℝ} (hγ₀ : 0 < γ₀) (hγ
 variable {d : ℕ} [NeZero d] {a b : ℤ} {m n : ℕ} {X Y : Finset ℤ} {r : ZMod d} {θ : ℝ}
 
 /-- The quotient `m / d` in `ℕ` is within `1` of the quotient in `ℝ`. -/
-lemma div_sub_one_le_natCast_div (m : ℕ) : m / d - 1 ≤ ((m / d : ℕ) : ℝ) := by
+private lemma div_sub_one_le_natCast_div (m : ℕ) : m / d - 1 ≤ ((m / d : ℕ) : ℝ) := by
   rw [sub_le_iff_le_add, div_le_iff₀ (by exact_mod_cast Nat.pos_of_neZero d), add_one_mul]
   exact_mod_cast (Nat.lt_div_mul_add (Nat.pos_of_neZero d)).le
 
 omit [NeZero d] in
 /-- The condition `α * n ≤ m ≤ α⁻¹ * n` passes to the quotients by `d`. -/
-lemma mul_div_le_div_of_mul_le {α : ℝ} (hα : 0 < α) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n) :
+private lemma mul_div_le_div_of_mul_le {α : ℝ} (hα : 0 < α) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n) :
     α * (n / d) ≤ m / d ∧ α * (m / d) ≤ n / d := by
   rw [← mul_div_assoc, ← mul_div_assoc]
   exact ⟨by gcongr, by grw [(le_inv_mul_iff₀ hα).1 hαm]⟩
@@ -107,35 +102,35 @@ lemma mul_div_le_div_of_mul_le {α : ℝ} (hα : 0 < α) (hαn : α * n ≤ m) (
 omit [NeZero d] in
 /-- A set `X ⊆ Ico a (a + m)` missing at most `γ₀ / 256 * min m n` points of the interval, with
 `γ₀ ≤ 1`, has at least `m / 2` elements. -/
-lemma le_two_mul_card {γ₀ : ℝ} (hX : X ⊆ Ico a (a + m)) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1)
+private lemma le_two_mul_card {γ₀ : ℝ} (hX : X ⊆ Ico a (a + m)) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1)
     (hXI : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * min (m : ℝ) n) : m ≤ 2 * #X := by
   rify
   nlinarith [card_Ico_sdiff_add_card hX, min_le_left (m : ℝ) n,
     (by positivity : 0 ≤ min (m : ℝ) n)]
 
 /-- A class of `Ico a (a + m)` modulo `d` has at least `m / d - 2` elements. -/
-lemma sub_two_le_card_rescaledClass_Ico :
+private lemma sub_two_le_card_rescaledClass_Ico :
     (m : ℝ) / d - 2 ≤ #(rescaledClass d r (Ico a (a + m))) := by
   linarith [div_sub_one_le_natCast_div (d := d) m,
     (by exact_mod_cast le_card_rescaledClass_Ico_add_one :
       ((m / d : ℕ) : ℝ) ≤ #(rescaledClass d r (Ico a (a + m))) + 1)]
 
 /-- A class of `Ico a (a + m)` modulo `d` has at most `m / d + 2` elements. -/
-lemma card_rescaledClass_Ico_le_add_two :
+private lemma card_rescaledClass_Ico_le_add_two :
     (#(rescaledClass d r (Ico a (a + m))) : ℝ) ≤ m / d + 2 := by
   linarith [(Nat.cast_div_le : ((m / d : ℕ) : ℝ) ≤ m / d),
     (by exact_mod_cast card_rescaledClass_Ico_le :
       (#(rescaledClass d r (Ico a (a + m))) : ℝ) ≤ (m / d : ℕ) + 2)]
 
 /-- A class of `X ⊆ Ico a (a + m)` has at most `m / d + 2` elements. -/
-lemma card_rescaledClass_le_of_subset_Ico (hX : X ⊆ Ico a (a + m)) :
+private lemma card_rescaledClass_le_of_subset_Ico (hX : X ⊆ Ico a (a + m)) :
     (#(rescaledClass d r X) : ℝ) ≤ m / d + 2 := by
   grw [rescaledClass_mono hX]
   exact card_rescaledClass_Ico_le_add_two
 
 /-- The class `r` of `Ico a (a + m)` is the disjoint union of the class `r` of `X` and the points of
 the class missed by `X`. -/
-lemma card_rescaledClass_sdiff_add (hX : X ⊆ Ico a (a + m)) :
+private lemma card_rescaledClass_sdiff_add (hX : X ⊆ Ico a (a + m)) :
     (#(rescaledClass d r (Ico a (a + m)) \ rescaledClass d r X) : ℝ) + #(rescaledClass d r X) =
       #(rescaledClass d r (Ico a (a + m))) := by
   exact_mod_cast card_sdiff_add_card_eq_card (rescaledClass_mono hX)
@@ -144,37 +139,37 @@ lemma card_rescaledClass_sdiff_add (hX : X ⊆ Ico a (a + m)) :
 
 /-- The residues `r` modulo `d` such that the class `r` of `X` is dense at level `θ`: it misses at
 most `θ` points of the class `r` of `Ico a (a + m)`. -/
-noncomputable def denseResidues (d : ℕ) [NeZero d] (a : ℤ) (m : ℕ) (X : Finset ℤ) (θ : ℝ) :
+private noncomputable def denseResidues (d : ℕ) [NeZero d] (a : ℤ) (m : ℕ) (X : Finset ℤ) (θ : ℝ) :
     Finset (ZMod d) :=
   {r | #(rescaledClass d r (Ico a (a + m)) \ rescaledClass d r X) ≤ θ}
 
 /-- A residue `r` is in `denseResidues d a m X θ` when `X` misses at most `θ` points of the class
 `r` of `Ico a (a + m)`. -/
-lemma mem_denseResidues : r ∈ denseResidues d a m X θ ↔
+private lemma mem_denseResidues : r ∈ denseResidues d a m X θ ↔
     #(rescaledClass d r (Ico a (a + m)) \ rescaledClass d r X) ≤ θ := by
   simp [denseResidues]
 
 /-- More classes are dense for a larger threshold. -/
-lemma denseResidues_mono {θ' : ℝ} (h : θ ≤ θ') :
+private lemma denseResidues_mono {θ' : ℝ} (h : θ ≤ θ') :
     denseResidues d a m X θ ⊆ denseResidues d a m X θ' :=
   fun _ hr ↦ mem_denseResidues.2 ((mem_denseResidues.1 hr).trans h)
 
 /-- A dense class of `X` has at least `m / d - 2 - θ` elements. -/
-lemma le_card_rescaledClass_of_mem_denseResidues (hX : X ⊆ Ico a (a + m))
+private lemma le_card_rescaledClass_of_mem_denseResidues (hX : X ⊆ Ico a (a + m))
     (hr : r ∈ denseResidues d a m X θ) : m / d - 2 - θ ≤ #(rescaledClass d r X) := by
   linarith [mem_denseResidues.1 hr, card_rescaledClass_sdiff_add (r := r) hX,
     sub_two_le_card_rescaledClass_Ico (r := r) (a := a) (m := m)]
 
 /-- A class of `X` which is not dense has at most `m / d + 2 - θ` elements. -/
-lemma card_rescaledClass_le_of_notMem_denseResidues (hX : X ⊆ Ico a (a + m))
+private lemma card_rescaledClass_le_of_notMem_denseResidues (hX : X ⊆ Ico a (a + m))
     (hr : r ∉ denseResidues d a m X θ) : #(rescaledClass d r X) ≤ m / d + 2 - θ := by
   rw [mem_denseResidues, not_le] at hr
   linarith [card_rescaledClass_sdiff_add (r := r) hX,
     card_rescaledClass_Ico_le_add_two (r := r) (a := a) (m := m)]
 
 /-- Markov's inequality: few classes are not dense. -/
-lemma card_univ_sdiff_denseResidues_le (hθ : 0 < θ) (h : #(Ico a (a + m) \ X) ≤ d * θ / 16) :
-    (#(univ \ denseResidues d a m X θ) : ℝ) ≤ d / 16 := by
+private lemma card_univ_sdiff_denseResidues_le (hθ : 0 < θ)
+    (h : #(Ico a (a + m) \ X) ≤ d * θ / 16) : (#(univ \ denseResidues d a m X θ) : ℝ) ≤ d / 16 := by
   refine le_of_mul_le_mul_right ?_ hθ
   grw [div_mul_eq_mul_div, ← h, ← sum_card_rescaledClass (d := d) (Ico a (a + m) \ X),
     ← sum_le_sum_of_subset (subset_univ (univ \ denseResidues d a m X θ)), Nat.cast_sum,
@@ -187,7 +182,7 @@ lemma card_univ_sdiff_denseResidues_le (hθ : 0 < θ) (h : #(Ico a (a + m) \ X) 
 
 /-- If `X` misses at most `γ₀ / 256 * L` points of `Ico a (a + m)`, at most `d / 16` classes miss
 more than `γ₀ * (L / d) / 16` points. -/
-lemma card_univ_sdiff_denseResidues_le_of_le {γ₀ L : ℝ} (hL : 0 < γ₀ * (L / d))
+private lemma card_univ_sdiff_denseResidues_le_of_le {γ₀ L : ℝ} (hL : 0 < γ₀ * (L / d))
     (h : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * L) :
     (#(univ \ denseResidues d a m X (γ₀ * (L / d) / 16)) : ℝ) ≤ d / 16 := by
   apply card_univ_sdiff_denseResidues_le (by positivity)
@@ -197,8 +192,8 @@ lemma card_univ_sdiff_denseResidues_le_of_le {γ₀ L : ℝ} (hL : 0 < γ₀ * (
 
 /-- If `X ⊆ Ico a (a + m)` misses at most `γ₀ / 256 * L` points of the interval and the class `r₀`
 of `X` is the largest, then the class `r₀` has at least `m / d - γ₀ * (L / d) / 256` elements. -/
-lemma sub_le_card_rescaledClass_of_forall_le {γ₀ L : ℝ} {r₀ : ZMod d} (hX : X ⊆ Ico a (a + m))
-    (hXI : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * L)
+private lemma sub_le_card_rescaledClass_of_forall_le {γ₀ L : ℝ} {r₀ : ZMod d}
+    (hX : X ⊆ Ico a (a + m)) (hXI : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * L)
     (hmax : ∀ r, #(rescaledClass d r X) ≤ #(rescaledClass d r₀ X)) :
     m / d - γ₀ * (L / d) / 256 ≤ #(rescaledClass d r₀ X) := by
   rw [(by ring : γ₀ * (L / d) / 256 = γ₀ / 256 * L / d), ← sub_div,
@@ -206,7 +201,7 @@ lemma sub_le_card_rescaledClass_of_forall_le {γ₀ L : ℝ} {r₀ : ZMod d} (hX
   linarith [card_Ico_sdiff_add_card hX, card_le_mul_card_rescaledClass hmax]
 
 /-- The largest class of `X` is dense. -/
-lemma mem_denseResidues_of_forall_le {γ₀ : ℝ} {r₀ : ZMod d} (hX : X ⊆ Ico a (a + m))
+private lemma mem_denseResidues_of_forall_le {γ₀ : ℝ} {r₀ : ZMod d} (hX : X ⊆ Ico a (a + m))
     (hXI : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * min (m : ℝ) n) (hl : 128 ≤ γ₀ * (min (m : ℝ) n / d))
     (hmax : ∀ r, #(rescaledClass d r X) ≤ #(rescaledClass d r₀ X)) :
     r₀ ∈ denseResidues d a m X (γ₀ * (min (m : ℝ) n / d) / 16) := by
@@ -216,7 +211,7 @@ lemma mem_denseResidues_of_forall_le {γ₀ : ℝ} {r₀ : ZMod d} (hX : X ⊆ I
     sub_le_card_rescaledClass_of_forall_le hX hXI hmax]
 
 /-- The classes in `EX` and `EY'` are larger than the classes outside `EY` by `θ / 16`. -/
-lemma add_le_card_rescaledClass_add (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n))
+private lemma add_le_card_rescaledClass_add (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n))
     (hθ : 128 ≤ θ) {r₀ x y y' : ZMod d} (hx : x ∈ denseResidues d a m X (θ / 16))
     (hy : y ∈ denseResidues d b n Y (θ / 16)) (hy' : y' ∉ denseResidues d b n Y (θ / 4)) :
     #(rescaledClass d r₀ X) + #(rescaledClass d y' Y) + θ / 16 ≤
@@ -228,8 +223,8 @@ lemma add_le_card_rescaledClass_add (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b
 
 /-- For `ξ` uniform in `EX ^ t`, the probability that every `z - ξ i` is outside `EY'` is at most
 `2 ^ (-t)`. -/
-lemma card_filter_sub_notMem_pow_le {EX EY' : Finset (ZMod d)} (hX : (#(univ \ EX) : ℝ) ≤ d / 16)
-    (hY : (#(univ \ EY') : ℝ) ≤ d / 16) (z : ZMod d) (t : ℕ) :
+private lemma card_filter_sub_notMem_pow_le {EX EY' : Finset (ZMod d)}
+    (hX : (#(univ \ EX) : ℝ) ≤ d / 16) (hY : (#(univ \ EY') : ℝ) ≤ d / 16) (z : ZMod d) (t : ℕ) :
     (#{x ∈ EX | z - x ∉ EY'} : ℝ) ^ t ≤ (1 / 2) ^ t * #EX ^ t := by
   have h : #{x ∈ EX | z - x ∉ EY'} ≤ #(univ \ EY') := by
     refine card_le_card_of_injOn (fun x ↦ z - x) ?_ fun x _ y _ h ↦ sub_right_injective h
@@ -243,9 +238,9 @@ lemma card_filter_sub_notMem_pow_le {EX EY' : Finset (ZMod d)} (hX : (#(univ \ E
 /-- If `α * n ≤ m ≤ α⁻¹ * n` with `α ≤ 1` and `2 ≤ min m n / d`, then `α` times the sum of the sizes
 of a class of `X ⊆ Ico a (a + m)` and of a class of `Y ⊆ Ico b (b + n)` is at most
 `4 * (min m n / d)`. -/
-lemma mul_card_rescaledClass_add_le {α : ℝ} (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n))
-    (hα : 0 < α) (hα₁ : α ≤ 1) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n) (hl : 2 ≤ min (m : ℝ) n / d)
-    (r y : ZMod d) :
+private lemma mul_card_rescaledClass_add_le {α : ℝ} (hX : X ⊆ Ico a (a + m))
+    (hY : Y ⊆ Ico b (b + n)) (hα : 0 < α) (hα₁ : α ≤ 1) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
+    (hl : 2 ≤ min (m : ℝ) n / d) (r y : ZMod d) :
     α * (#(rescaledClass d r X) + #(rescaledClass d y Y)) ≤ 4 * (min (m : ℝ) n / d) := by
   rw [← min_div_div_right (Nat.cast_nonneg d)] at hl ⊢
   obtain ⟨hαv, hαu⟩ := mul_div_le_div_of_mul_le (d := d) hα hαn hαm
@@ -256,9 +251,10 @@ lemma mul_card_rescaledClass_add_le {α : ℝ} (hX : X ⊆ Ico a (a + m)) (hY : 
     le_min hαv (mul_le_of_le_one_left (by positivity) hα₁)]
 
 /-- The loss `2 ^ (-t)` on the sizes of two classes is smaller than the gain. -/
-lemma half_pow_mul_card_add_le {α γ₀ : ℝ} {t : ℕ} (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n))
-    (hα : 0 < α) (hα₁ : α ≤ 1) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
-    (ht : (1 / 2) ^ t ≤ α * γ₀ / 128) (hl : 2 ≤ min (m : ℝ) n / d) (r y : ZMod d) :
+private lemma half_pow_mul_card_add_le {α γ₀ : ℝ} {t : ℕ} (hX : X ⊆ Ico a (a + m))
+    (hY : Y ⊆ Ico b (b + n)) (hα : 0 < α) (hα₁ : α ≤ 1) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1)
+    (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n) (ht : (1 / 2) ^ t ≤ α * γ₀ / 128)
+    (hl : 2 ≤ min (m : ℝ) n / d) (r y : ZMod d) :
     (1 / 2) ^ t * (#(rescaledClass d r X) + #(rescaledClass d y Y)) ≤
       (1 - (1 / 2) ^ t) * (γ₀ * (min (m : ℝ) n / d) / 16) := by
   nlinarith [mul_le_mul_of_nonneg_right ht
@@ -272,7 +268,7 @@ lemma half_pow_mul_card_add_le {α γ₀ : ℝ} {t : ℕ} (hX : X ⊆ Ico a (a +
 /-- A dense class `y` of `Y ⊆ Ico b (b + n)` lies in an interval of length `n'` with
 `n / d - 2 - θ ≤ n' ≤ n / d + 2` whose endpoints belong to the class and of which the class misses
 at most `θ` points. -/
-lemma exists_Ico_of_mem_denseResidues {y : ZMod d} (hY : Y ⊆ Ico b (b + n))
+private lemma exists_Ico_of_mem_denseResidues {y : ZMod d} (hY : Y ⊆ Ico b (b + n))
     (hy : y ∈ denseResidues d b n Y θ) (hθ : θ < n / d - 2) :
     ∃ (y₀ : ℤ) (n' : ℕ), rescaledClass d y Y ⊆ Ico y₀ (y₀ + n') ∧ y₀ ∈ rescaledClass d y Y ∧
       y₀ + n' - 1 ∈ rescaledClass d y Y ∧ n / d - 2 - θ ≤ n' ∧ (n' : ℝ) ≤ n / d + 2 ∧
@@ -290,9 +286,9 @@ lemma exists_Ico_of_mem_denseResidues {y : ZMod d} (hY : Y ⊆ Ico b (b + n))
 /-- For a dense class `y` of `Y` and a dense class `x` of `X`, Theorem 5 gives a subset of the class
 `y` of `Y` with at most `c₀` elements whose sumset with the class `x` of `X` has at least
 `#(rescaledClass d x X) + #(rescaledClass d y Y) - 1` elements. -/
-lemma exists_subset_of_mem_denseResidues {γ₀ α : ℝ} {c₀ : ℕ} (hT : FewTranslatesInt γ₀ (α / 2) c₀)
-    (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1) (hX : X ⊆ Ico a (a + m))
-    (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
+private lemma exists_subset_of_mem_denseResidues {γ₀ α : ℝ} {c₀ : ℕ}
+    (hT : FewTranslatesInt γ₀ (α / 2) c₀) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1)
+    (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
     (hl₀ : 128 ≤ γ₀ * (min (m : ℝ) n / d)) {x y : ZMod d}
     (hy : y ∈ denseResidues d b n Y (γ₀ * (min (m : ℝ) n / d) / 4))
     (hx : x ∈ denseResidues d a m X (γ₀ * (min (m : ℝ) n / d) / 16)) :
@@ -313,7 +309,7 @@ lemma exists_subset_of_mem_denseResidues {γ₀ α : ℝ} {c₀ : ℕ} (hT : Few
 
 /-- For all residues `x` and `y` there is a subset of the class `y` of `Y` with at most `c₀`
 elements, which is good for the class `x` of `X` when both classes are dense. -/
-lemma exists_subset_rescaledClass {γ₀ α : ℝ} {c₀ : ℕ} (hT : FewTranslatesInt γ₀ (α / 2) c₀)
+private lemma exists_subset_rescaledClass {γ₀ α : ℝ} {c₀ : ℕ} (hT : FewTranslatesInt γ₀ (α / 2) c₀)
     (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1) (hX : X ⊆ Ico a (a + m))
     (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
     (hl₀ : 128 ≤ γ₀ * (min (m : ℝ) n / d)) (x y : ZMod d) :
@@ -335,10 +331,10 @@ lemma exists_subset_rescaledClass {γ₀ α : ℝ} {c₀ : ℕ} (hT : FewTransla
 /-- If `min m n / d` is large, there are `X' ⊆ X` with at most `(t + 1) * (m / d + 2)` elements and
 `Y' ⊆ Y` with at most `d * ((t + 1) * c₀)` elements whose sumset has at least `#X + #Y - d`
 elements. -/
-lemma exists_subset_card_add_le_card_add {γ₀ α : ℝ} {c₀ t : ℕ} (hT : FewTranslatesInt γ₀ (α / 2) c₀)
-    (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1) (ht : (1 / 2) ^ t ≤ α * γ₀ / 128)
-    (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
-    (hXI : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * min (m : ℝ) n)
+private lemma exists_subset_card_add_le_card_add {γ₀ α : ℝ} {c₀ t : ℕ}
+    (hT : FewTranslatesInt γ₀ (α / 2) c₀) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1)
+    (ht : (1 / 2) ^ t ≤ α * γ₀ / 128) (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n))
+    (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n) (hXI : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * min (m : ℝ) n)
     (hYJ : #(Ico b (b + n) \ Y) ≤ γ₀ / 256 * min (m : ℝ) n) (hl : 128 ≤ γ₀ * (min (m : ℝ) n / d)) :
     ∃ X' ⊆ X, ∃ Y' ⊆ Y, #X' ≤ (t + 1) * (m / d + 2) ∧ #Y' ≤ d * ((t + 1) * c₀) ∧
       #X + #Y ≤ #(X' + Y') + d := by
@@ -367,7 +363,7 @@ lemma exists_subset_card_add_le_card_add {γ₀ α : ℝ} {c₀ t : ℕ} (hT : F
 
 /-- If `16 * (t + 1) * (K + 1) * x ≤ c₁ * c₂`, `x` is large and `d` is about `c₂ / (K + 1)`, then
 `(t + 1) * (m / d + 2) + (d - 1) ≤ c₁`: the arithmetic of the sizes of the samples of `X`. -/
-lemma add_le_of_mul_le_mul {t K d m c₁ c₂ x : ℕ} (hd : 0 < d) (hK : 1 ≤ K)
+private lemma add_le_of_mul_le_mul {t K d m c₁ c₂ x : ℕ} (hd : 0 < d) (hK : 1 ≤ K)
     (h₁ : 16 * (t + 1) * (K + 1) * x ≤ c₁ * c₂) (h₂ : m ≤ 2 * x) (h₃ : c₂ < (K + 1) * d + (K + 1))
     (h₄ : 16 * (t + 1) * (K + 1) ≤ c₂) (h₅ : c₂ ≤ c₁) (h₆ : d * (K + 1) ≤ c₂) :
     (t + 1) * (m / d + 2) + (d - 1) ≤ c₁ := by
@@ -381,7 +377,7 @@ lemma add_le_of_mul_le_mul {t K d m c₁ c₂ x : ℕ} (hd : 0 < d) (hK : 1 ≤ 
   nlinarith [Nat.sub_le d 1]
 
 /-- Theorem 8 for `c₂ ≤ c₁`, with explicit constants and a given `d` of order `c₂ / (K + 1)`. -/
-lemma exists_subset_card_eq_of_le_of_mul_le {γ₀ α : ℝ} {c₀ t K : ℕ}
+private lemma exists_subset_card_eq_of_le_of_mul_le {γ₀ α : ℝ} {c₀ t K : ℕ}
     (hT : FewTranslatesInt γ₀ (α / 2) c₀) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1)
     (ht : (1 / 2) ^ t ≤ α * γ₀ / 128) (hc₀ : (t + 1) * c₀ ≤ K) (hK : 128 / γ₀ ≤ K) {c₁ c₂ : ℕ}
     (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
@@ -404,10 +400,10 @@ lemma exists_subset_card_eq_of_le_of_mul_le {γ₀ α : ℝ} {c₀ t K : ℕ}
   · nlinarith [Nat.mul_le_mul_left d hc₀, Nat.sub_le d 1]
 
 /-- Theorem 8 for `c₂ ≤ c₁`, with explicit constants. -/
-lemma exists_subset_card_eq_of_le {γ₀ α : ℝ} {c₀ t K : ℕ} (hT : FewTranslatesInt γ₀ (α / 2) c₀)
-    (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1) (ht : (1 / 2) ^ t ≤ α * γ₀ / 128)
-    (hc₀ : (t + 1) * c₀ ≤ K) (hK : 128 / γ₀ ≤ K) {c₁ c₂ : ℕ} (hX : X ⊆ Ico a (a + m))
-    (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
+private lemma exists_subset_card_eq_of_le {γ₀ α : ℝ} {c₀ t K : ℕ}
+    (hT : FewTranslatesInt γ₀ (α / 2) c₀) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α) (hα₁ : α ≤ 1)
+    (ht : (1 / 2) ^ t ≤ α * γ₀ / 128) (hc₀ : (t + 1) * c₀ ≤ K) (hK : 128 / γ₀ ≤ K) {c₁ c₂ : ℕ}
+    (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m) (hαm : m ≤ α⁻¹ * n)
     (hXI : #(Ico a (a + m) \ X) ≤ γ₀ / 256 * min (m : ℝ) n)
     (hYJ : #(Ico b (b + n) \ Y) ≤ γ₀ / 256 * min (m : ℝ) n) (hc₁X : c₁ ≤ #X) (hc₂ : 1 ≤ c₂)
     (hc₂Y : c₂ ≤ #Y) (hc₂₁ : c₂ ≤ c₁) (hc : 16 * ((t : ℝ) + 1) * (K + 1) * #X ≤ c₁ * c₂) :
@@ -419,7 +415,7 @@ lemma exists_subset_card_eq_of_le {γ₀ α : ℝ} {c₀ t K : ℕ} (hT : FewTra
     hc₁X hc₂Y hc₂₁ h₁ h₄ (Nat.div_mul_le_self c₂ (K + 1)) (Nat.lt_mul_div_self_add (by grind))
 
 /-- Theorem 8 with explicit constants. -/
-lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_fewTranslatesInt {γ₀ α : ℝ}
+private lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_fewTranslatesInt {γ₀ α : ℝ}
     {c₀ t K : ℕ} (hT : FewTranslatesInt γ₀ (α / 2) c₀) (hγ₀ : 0 < γ₀) (hγ₀₁ : γ₀ ≤ 1) (hα : 0 < α)
     (hα₁ : α ≤ 1) (ht : (1 / 2) ^ t ≤ α * γ₀ / 128) (hc₀ : (t + 1) * c₀ ≤ K) (hK : 128 / γ₀ ≤ K)
     {c₁ c₂ : ℕ} (hX : X ⊆ Ico a (a + m)) (hY : Y ⊆ Ico b (b + n)) (hαn : α * n ≤ m)
@@ -437,7 +433,7 @@ lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_fewTranslatesIn
     exact ⟨X', hX', Y', hY', hX'c, hY'c, by rwa [add_comm #X, add_comm X']⟩
 
 /-- **Theorem 8** of Bollobás, Leader and Tiba for intervals of integers. -/
-lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_Ico :
+private lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_Ico :
     ∃ γ > (0 : ℝ), ∀ α > (0 : ℝ), ∃ c : ℝ, ∀ (a b : ℤ) (m n : ℕ) (X Y : Finset ℤ) (c₁ c₂ : ℕ),
       X ⊆ Ico a (a + m) → Y ⊆ Ico b (b + n) → α * n ≤ m → m ≤ α⁻¹ * n →
       #(Ico a (a + m) \ X) ≤ γ * min (m : ℝ) n → #(Ico b (b + n) \ Y) ≤ γ * min (m : ℝ) n →
@@ -464,15 +460,15 @@ variable {p : ℕ} [NeZero p]
 
 /-- The lift `u ↦ (u - x).val` of `ZMod p` to `ℤ`, which maps the interval of length `m` starting at
 `x` onto `Ico 0 m`. -/
-def liftFrom (x u : ZMod p) : ℤ := ((u - x).val : ℤ)
+private def liftFrom (x u : ZMod p) : ℤ := ((u - x).val : ℤ)
 
 /-- The lift `u ↦ (u - x).val` is injective. -/
-lemma liftFrom_injective (x : ZMod p) : (liftFrom x).Injective :=
+private lemma liftFrom_injective (x : ZMod p) : (liftFrom x).Injective :=
   fun _ _ h ↦ sub_left_injective (ZMod.val_injective p (Nat.cast_injective h))
 
 /-- The lift `u ↦ (u - x).val` maps the interval of `ZMod p` of length `m ≤ p` starting at `x` onto
 `Ico 0 m`. -/
-lemma image_liftFrom_arithProg (x : ZMod p) {m : ℕ} (hm : m ≤ p) :
+private lemma image_liftFrom_arithProg (x : ZMod p) {m : ℕ} (hm : m ≤ p) :
     (arithProg x 1 m).image (liftFrom x) = Ico (0 : ℤ) (0 + m) := by
   ext q
   simp only [mem_image, mem_Ico, liftFrom, mem_arithProg_one_iff hm, zero_add]
@@ -484,21 +480,22 @@ lemma image_liftFrom_arithProg (x : ZMod p) {m : ℕ} (hm : m ≤ p) :
       rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by grind)] <;> grind
 
 /-- The lift of a subset of the interval of length `m ≤ p` starting at `x` lies in `Ico 0 m`. -/
-lemma image_liftFrom_subset_Ico {x : ZMod p} {m : ℕ} (hm : m ≤ p) {X : Finset (ZMod p)}
+private lemma image_liftFrom_subset_Ico {x : ZMod p} {m : ℕ} (hm : m ≤ p) {X : Finset (ZMod p)}
     (hX : X ⊆ arithProg x 1 m) : X.image (liftFrom x) ⊆ Ico (0 : ℤ) (0 + m) := by
   grw [hX, image_liftFrom_arithProg x hm]
 
 /-- The lift of `X` misses as many points of `Ico 0 m` as `X` misses of the interval of length
 `m ≤ p` starting at `x`. -/
-lemma card_Ico_sdiff_image_liftFrom (x : ZMod p) {m : ℕ} (hm : m ≤ p) (X : Finset (ZMod p)) :
+private lemma card_Ico_sdiff_image_liftFrom (x : ZMod p) {m : ℕ} (hm : m ≤ p)
+    (X : Finset (ZMod p)) :
     #(Ico (0 : ℤ) (0 + m) \ X.image (liftFrom x)) = #(arithProg x 1 m \ X) := by
   rw [← image_liftFrom_arithProg x hm, ← image_sdiff _ _ (liftFrom_injective x),
     card_image_of_injective _ (liftFrom_injective x)]
 
 /-- The lift of a sumset of subsets of intervals `I` and `J` with `#I + #J ≤ p` contains the sumset
 of the lifts. -/
-lemma card_image_liftFrom_add_le {x y : ZMod p} {m n : ℕ} (hmn : m + n ≤ p) {X Y : Finset (ZMod p)}
-    (hX : X ⊆ arithProg x 1 m) (hY : Y ⊆ arithProg y 1 n) :
+private lemma card_image_liftFrom_add_le {x y : ZMod p} {m n : ℕ} (hmn : m + n ≤ p)
+    {X Y : Finset (ZMod p)} (hX : X ⊆ arithProg x 1 m) (hY : Y ⊆ arithProg y 1 n) :
     #(X.image (liftFrom x) + Y.image (liftFrom y)) ≤ #(X + Y) := by
   grw [← card_image_le (s := X + Y) (f := liftFrom (x + y))]
   apply card_le_card

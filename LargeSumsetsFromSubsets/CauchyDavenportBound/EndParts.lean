@@ -11,6 +11,8 @@ import LargeSumsetsFromSubsets.CauchyDavenportBound.ConsecutiveIntervals
 import LargeSumsetsFromSubsets.CauchyDavenportStability
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Tactic.Rify
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The end parts
@@ -24,13 +26,11 @@ progressions.
 
 ## Main statements
 
-* `exists_card_add_le_card_add_of_isFar`: small subsets of end parts `S` and `T` of equal size, one
-  of them far from arithmetic progressions, have `#S + #T` sums.
 * `exists_card_eq_disjoint_of_interval_ends`: small subsets of `A` and `B` have
   `#A₁ + #B₁ + #A₃ + #B₃` sums outside `I₂ + J₂`.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped BigOperators Pointwise symmDiff
@@ -65,20 +65,20 @@ variable {G : Type*} [AddCommMonoid G] [DecidableEq G]
 
 /-- A nonempty set within `#S / 128` of an arithmetic progression is not far from arithmetic
 progressions. -/
-lemma not_isFarFromArithProg_of_mul_card_symmDiff_le {S : Finset G} (hS : S.Nonempty) {a d : G}
-    {n : ℕ} (h : 128 * #(S ∆ arithProg a d n) ≤ #S) : ¬ IsFarFromArithProg 64 S := by
+private lemma not_isFarFromArithProg_of_mul_card_symmDiff_le {S : Finset G} (hS : S.Nonempty)
+    {a d : G} {n : ℕ} (h : 128 * #(S ∆ arithProg a d n) ≤ #S) : ¬ IsFarFromArithProg 64 S := by
   intro hfar
   grind [hfar a d n, hS.card_pos]
 
 /-- A singleton is an arithmetic progression, so it is not far from arithmetic progressions. -/
-lemma not_isFarFromArithProg_singleton (z : G) : ¬ IsFarFromArithProg 64 ({z} : Finset G) :=
+private lemma not_isFarFromArithProg_singleton (z : G) : ¬ IsFarFromArithProg 64 ({z} : Finset G) :=
   not_isFarFromArithProg_of_mul_card_symmDiff_le (singleton_nonempty z) (a := z) (d := 0) (n := 1)
     (by simp [arithProg_one_right])
 
 /-- Let `A₁ + B₁ ⊆ U₁` and `A₃ + B₃ ⊆ U₃` with `U₁`, `U₂` and `U₃` pairwise disjoint. If
 `k₁ ≤ #(A₁ + B₁)` and `k₃ ≤ #(A₃ + B₃)`, then `A₁ ∪ A₃` and `B₁ ∪ B₃` have `k₁ + k₃` sums outside
 `U₂`. -/
-lemma exists_subset_add_union_card_eq_disjoint {A₁ A₃ B₁ B₃ U₁ U₂ U₃ : Finset G} {k₁ k₃ : ℕ}
+private lemma exists_subset_add_union_card_eq_disjoint {A₁ A₃ B₁ B₃ U₁ U₂ U₃ : Finset G} {k₁ k₃ : ℕ}
     (h₁ : A₁ + B₁ ⊆ U₁) (h₃ : A₃ + B₃ ⊆ U₃) (hk₁ : k₁ ≤ #(A₁ + B₁)) (hk₃ : k₃ ≤ #(A₃ + B₃))
     (h₁₂ : Disjoint U₁ U₂) (h₃₂ : Disjoint U₃ U₂) (h₁₃ : Disjoint U₁ U₃) :
     ∃ Z ⊆ (A₁ ∪ A₃) + (B₁ ∪ B₃), #Z = k₁ + k₃ ∧ Disjoint Z U₂ := by
@@ -94,7 +94,7 @@ end AddCommMonoid
 /-- The condition of Theorem 6 for the subsets with `min c₁ k` and `min c₂ k` elements of two sets
 of size `k ≤ M`, when `C ≤ c₁`, `C ≤ c₂`, `C * M ≤ c₁ * c₂` and one of `c₁` and `c₂` is less than
 `k`. -/
-lemma mul_le_min_mul_min {c C M : ℝ} {c₁ c₂ k : ℕ} (hc : c ≤ C) (hC : 0 ≤ C) (hkM : k ≤ M)
+private lemma mul_le_min_mul_min {c C M : ℝ} {c₁ c₂ k : ℕ} (hc : c ≤ C) (hC : 0 ≤ C) (hkM : k ≤ M)
     (h₁ : C ≤ c₁) (h₂ : C ≤ c₂) (hM : C * M ≤ c₁ * c₂) (hlt : c₁ < k ∨ c₂ < k) :
     c * k ≤ (min c₁ k : ℕ) * (min c₂ k : ℕ) := by
   grw [hc]
@@ -106,8 +106,9 @@ variable {p : ℕ}
 
 /-- If `#S = #T ≥ 2` and `#(S + T) < #S + #T`, then Theorem 4 places `S` and `T` within `#S / 128`
 of arithmetic progressions with the same common difference. -/
-lemma exists_arithProg_of_card_add_lt {β : ℝ} (hβ : 0 < β) (hp : p.Prime) {S T : Finset (ZMod p)}
-    (hST : #S = #T) (hS : 2 ≤ #S) (hβp : #S + #T ≤ (1 - β) * p) (hlt : #(S + T) < #S + #T) :
+private lemma exists_arithProg_of_card_add_lt {β : ℝ} (hβ : 0 < β) (hp : p.Prime)
+    {S T : Finset (ZMod p)} (hST : #S = #T) (hS : 2 ≤ #S) (hβp : #S + #T ≤ (1 - β) * p)
+    (hlt : #(S + T) < #S + #T) :
     ∃ a b d : ZMod p, ∃ m n : ℕ, 128 * #(S ∆ arithProg a d m) ≤ #S ∧
       128 * #(T ∆ arithProg b d n) ≤ #T := by
   obtain ⟨ε, hε, h₄⟩ :=
@@ -125,7 +126,7 @@ lemma exists_arithProg_of_card_add_lt {β : ℝ} (hβ : 0 < β) (hp : p.Prime) {
 /-- If `#S = #T ≥ 2`, one of `c₁` and `c₂` is less than `#S`, and no subsets of `S` and `T` with at
 most `c₁` and `c₂` elements have `#S + #T` sums, then Theorem 6 for the subsets with `min c₁ #S` and
 `min c₂ #T` elements places `S` and `T` within `#S / 128` of arithmetic progressions. -/
-lemma exists_arithProg_of_forall_card_add_lt_of_lt {β : ℝ} (hβ : 0 < β) :
+private lemma exists_arithProg_of_forall_card_add_lt_of_lt {β : ℝ} (hβ : 0 < β) :
     ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (S T : Finset (ZMod p)) (c₁ c₂ : ℕ) (M : ℝ), #S = #T → 2 ≤ #S →
       #S ≤ M → #S + #T ≤ (1 - β) * p → c ≤ c₁ → c ≤ c₂ → c * M ≤ c₁ * c₂ →
       (c₁ < #S ∨ c₂ < #S) → (∀ S' ⊆ S, ∀ T' ⊆ T, #S' ≤ c₁ → #T' ≤ c₂ → #(S' + T') < #S + #T) →
@@ -157,7 +158,7 @@ lemma exists_arithProg_of_forall_card_add_lt_of_lt {β : ℝ} (hβ : 0 < β) :
 `#S + #T` sums, then `S` and `T` are within `#S / 128` of arithmetic progressions. For
 `#S ≤ min c₁ c₂` this is Theorem 4 for `S` and `T`, and otherwise Theorem 6 for their subsets with
 `min c₁ #S` and `min c₂ #T` elements. -/
-lemma exists_arithProg_of_forall_card_add_lt {β : ℝ} (hβ : 0 < β) :
+private lemma exists_arithProg_of_forall_card_add_lt {β : ℝ} (hβ : 0 < β) :
     ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (S T : Finset (ZMod p)) (c₁ c₂ : ℕ) (M : ℝ), #S = #T → 2 ≤ #S →
       #S ≤ M → #S + #T ≤ (1 - β) * p → c ≤ c₁ → c ≤ c₂ → c * M ≤ c₁ * c₂ →
       (∀ S' ⊆ S, ∀ T' ⊆ T, #S' ≤ c₁ → #T' ≤ c₂ → #(S' + T') < #S + #T) →
@@ -175,7 +176,7 @@ lemma exists_arithProg_of_forall_card_add_lt {β : ℝ} (hβ : 0 < β) :
 /-- An end part. Let `S ⊆ A` and `T ⊆ B` with `#S = #T`, where one of `S` and `T` is far from
 arithmetic progressions or both are empty. Then some subsets of `S` and `T` with at most `c₁` and
 `c₂` elements have `#S + #T` sums. -/
-lemma exists_card_add_le_card_add_of_isFar {β : ℝ} (hβ : 0 < β) :
+private lemma exists_card_add_le_card_add_of_isFar {β : ℝ} (hβ : 0 < β) :
     ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (A B S T : Finset (ZMod p)) (c₁ c₂ : ℕ), S ⊆ A → T ⊆ B →
       #A + #B ≤ (1 - β) * p → #S = #T →
       (S = ∅ ∧ T = ∅ ∨ IsFarFromArithProg 64 S ∨ IsFarFromArithProg 64 T) →

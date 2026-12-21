@@ -26,3 +26,4 @@ public import LargeSumsetsFromSubsets.MediumSizedSubsets.Potential
 public import LargeSumsetsFromSubsets.MediumSizedSubsets.Sampling
 public import LargeSumsetsFromSubsets.SubsetSampling
 public import LargeSumsetsFromSubsets.ZMod
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal

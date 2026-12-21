@@ -6,8 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import LargeSumsetsFromSubsets.ArithmeticRemoval.TripartiteGraph
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Rify
+public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # The arithmetic removal lemma in a set of small doubling
@@ -34,8 +38,6 @@ a triangle count of order `#X ^ 3` small compared to the cube of the number of v
 
 * `LargeSumsetsFromSubsets.ArithmeticRemoval.removalBound K ε`: the threshold for `δ`, a fixed
   multiple of Mathlib's `triangleRemovalBound`.
-* `LargeSumsetsFromSubsets.ArithmeticRemoval.removedLabelCard H H' p q a`: the number of edges of
-  `H` with label `a` between the parts `p` and `q` that are deleted in the subgraph `H'`.
 
 ## Main statements
 
@@ -45,7 +47,7 @@ a triangle count of order `#X ^ 3` small compared to the cube of the number of v
   finite sum of nonnegative terms.
 -/
 
-@[expose] public section
+public section
 
 open Finset SimpleGraph SimpleGraph.TripartiteFromTriangles Sum3
 open scoped Pointwise
@@ -71,12 +73,12 @@ variable {V : Type*} [Fintype V] (H H' : SimpleGraph V) [DecidableRel H.Adj] [De
 
 /-- The pairs `(u, v)` of elements of the ambient set `W` such that the edge joining `p u` to `q v`
 belongs to `H` but not to the subgraph `H'`. -/
-def removedPairs (p q : ↥W → V) : Finset (↥W × ↥W) :=
+private def removedPairs (p q : ↥W → V) : Finset (↥W × ↥W) :=
   {(u, v) | H.Adj (p u) (q v) ∧ ¬ H'.Adj (p u) (q v)}
 
 /-- The number of edges of `H` between the parts `p` and `q` that are deleted in `H'` and carry the
 label `a`, that is, whose endpoints differ by `a`. -/
-def removedLabelCard (p q : ↥W → V) (a : G) : ℕ :=
+private def removedLabelCard (p q : ↥W → V) (a : G) : ℕ :=
   #((removedPairs H H' p q).filter fun (u, v) ↦ (v : G) - u = a)
 
 variable {H H'}
@@ -84,7 +86,7 @@ variable {H H'}
 omit [AddCommGroup G] [DecidableEq G] in
 /-- Between two disjoint parts, distinct deleted pairs give distinct deleted edges, so they number
 at most the edges of `H` missing from `H'`. -/
-lemma card_removedPairs_add_le (hle : H' ≤ H) {p q : ↥W → V} (hp : Function.Injective p)
+private lemma card_removedPairs_add_le (hle : H' ≤ H) {p q : ↥W → V} (hp : Function.Injective p)
     (hq : Function.Injective q) (hpq : ∀ u v, p u ≠ q v) :
     #(removedPairs H H' p q) + #H'.edgeFinset ≤ #H.edgeFinset := by
   classical
@@ -101,7 +103,7 @@ lemma card_removedPairs_add_le (hle : H' ≤ H) {p q : ↥W → V} (hp : Functio
 omit [Fintype V] in
 /-- Every deleted edge between two parts has a label, so the labelwise counts add up to the number
 of deleted edges. -/
-lemma sum_removedLabelCard {p q : ↥W → V} {L : Finset G}
+private lemma sum_removedLabelCard {p q : ↥W → V} {L : Finset G}
     (hL : ∀ u v : ↥W, H.Adj (p u) (q v) → (v : G) - u ∈ L) :
     ∑ a ∈ L, removedLabelCard H H' p q a = #(removedPairs H H' p q) := by
   unfold removedLabelCard
@@ -111,7 +113,7 @@ lemma sum_removedLabelCard {p q : ↥W → V} {L : Finset G}
 
 /-- Few labels can have many deleted edges: the labels with more than `m` deleted edges number at
 most `(#H.edgeFinset - #H'.edgeFinset) / m`. -/
-lemma card_filter_lt_removedLabelCard_mul_le (hle : H' ≤ H) {p q : ↥W → V}
+private lemma card_filter_lt_removedLabelCard_mul_le (hle : H' ≤ H) {p q : ↥W → V}
     (hp : Function.Injective p) (hq : Function.Injective q) (hpq : ∀ u v, p u ≠ q v) {L : Finset G}
     (hL : ∀ u v : ↥W, H.Adj (p u) (q v) → (v : G) - u ∈ L) (m : ℝ) :
     #{a ∈ L | m < removedLabelCard H H' p q a} * m ≤ #H.edgeFinset - #H'.edgeFinset := by
@@ -122,7 +124,7 @@ lemma card_filter_lt_removedLabelCard_mul_le (hle : H' ≤ H) {p q : ↥W → V}
 
 /-- If at most `ε * x ^ 2 / 4` edges are deleted, then keeping the labels with at most `x / 4`
 deleted edges discards at most `ε * x` labels. -/
-lemma card_sdiff_filter_removedLabelCard_le (hle : H' ≤ H) {p q : ↥W → V}
+private lemma card_sdiff_filter_removedLabelCard_le (hle : H' ≤ H) {p q : ↥W → V}
     (hp : Function.Injective p) (hq : Function.Injective q) (hpq : ∀ u v, p u ≠ q v) {L : Finset G}
     (hL : ∀ u v : ↥W, H.Adj (p u) (q v) → (v : G) - u ∈ L) {x ε : ℝ} (hx : 0 < x)
     (hedge : #H.edgeFinset - #H'.edgeFinset ≤ ε * x ^ 2 / 4) :
@@ -135,7 +137,7 @@ lemma card_sdiff_filter_removedLabelCard_le (hle : H' ≤ H) {p q : ↥W → V}
 omit [Fintype V] in
 /-- Along an injective family of pairs `(f i, g i)` of `H`-adjacent vertices with label `a`, the
 pairs whose edge is missing from `H'` are counted by `removedLabelCard H H' p q a`. -/
-lemma card_filter_not_adj_le_removedLabelCard {ι : Type*} [Fintype ι] {p q : ↥W → V}
+private lemma card_filter_not_adj_le_removedLabelCard {ι : Type*} [Fintype ι] {p q : ↥W → V}
     {f g : ι → ↥W} (hf : Function.Injective f) {a : G} (hadj : ∀ i, H.Adj (p (f i)) (q (g i)))
     (hlab : ∀ i, (g i : G) - f i = a) :
     #{i | ¬ H'.Adj (p (f i)) (q (g i))} ≤ removedLabelCard H H' p q a := by

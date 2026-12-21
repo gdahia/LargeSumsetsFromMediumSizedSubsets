@@ -6,10 +6,12 @@ Authors: Gabriel Dahia
 module
 
 public import LargeSumsetsFromSubsets.ArithmeticRemoval
-public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 import Mathlib.Algebra.Group.Action.Pointwise.Finset
 import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
 import Mathlib.Tactic.Rify
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Cleaning up a pair of sets almost all of whose sums are popular
@@ -40,11 +42,9 @@ It is elementary: every `z ∈ X₀ + Y₀` has many representations as `p₁ + 
   lemma.
 * `LargeSumsetsFromSubsets.Cleanup.exists_subset_card_sdiff_le_card_add_mul_le`: the crude
   covering bound.
-* `LargeSumsetsFromSubsets.Cleanup.card_add_add_le`: the Plünnecke–Ruzsa bound for the fourfold
-  sumset `(X + Y) + (X + Y)`.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 
@@ -61,7 +61,7 @@ throughout this file needs to be spelled out.
 -/
 
 /-- An element lies in the translate `t +ᵥ s` when its difference with `t` lies in `s`. -/
-lemma mem_vadd_finset_iff_sub_mem {t a : G} {s : Finset G} : a ∈ t +ᵥ s ↔ a - t ∈ s := by
+private lemma mem_vadd_finset_iff_sub_mem {t a : G} {s : Finset G} : a ∈ t +ᵥ s ↔ a - t ∈ s := by
   rw [← Finset.neg_vadd_mem_iff, vadd_eq_add, neg_add_eq_sub]
 
 /-- A translate of `X` sits inside the corresponding translate of `X + Y`. -/
@@ -88,7 +88,7 @@ private lemma card_sdiff_vadd {X A' : Finset G} (u : G) : #(X \ (u +ᵥ A')) = #
 /-! ### A bound for the fourfold sumset -/
 
 /-- The Ruzsa triangle inequality bounds the doubling of `X` by the square of `#(X + Y)`. -/
-lemma card_self_add_mul_le (X Y : Finset G) : #(X + X) * #Y ≤ #(X + Y) * #(X + Y) := by
+private lemma card_self_add_mul_le (X Y : Finset G) : #(X + X) * #Y ≤ #(X + Y) * #(X + Y) := by
   simpa [add_comm Y X] using ruzsa_triangle_inequality_add_add_add X Y X
 
 /-- The Plünnecke–Ruzsa inequality for the fourfold sumset, cleared of denominators. -/
@@ -102,7 +102,7 @@ private lemma card_four_nsmul_mul_le {X : Finset G} (hX : X.Nonempty) (U : Finse
 
 /-- The fourfold sumset `2X + 2Y` is controlled by `#(X + Y)`: this is the Plünnecke–Ruzsa
 inequality applied to `X ∪ Y` with base `X`, together with the Ruzsa triangle inequality. -/
-lemma card_add_add_le (X Y : Finset G) (hX : X.Nonempty) :
+private lemma card_add_add_le (X Y : Finset G) (hX : X.Nonempty) :
     #((X + Y) + (X + Y)) * (#X ^ 3 * #Y ^ 4) ≤ 16 * #(X + Y) ^ 8 := by
   have hXU : #(X + (X ∪ Y)) * #Y ≤ 2 * #(X + Y) ^ 2 := by
     rw [add_union]
@@ -134,15 +134,15 @@ private lemma card_add_add_le_mul {X Y : Finset G} (hX : X.Nonempty) (hY : Y.Non
 /-! ### The sharp cleanup, via arithmetic removal -/
 
 /-- The pairs of `X ×ˢ Y` whose sum misses `P`. -/
-def badPairs (X Y P : Finset G) : Finset (G × G) := {p ∈ X ×ˢ Y | p.1 + p.2 ∉ P}
+@[expose] def badPairs (X Y P : Finset G) : Finset (G × G) := {p ∈ X ×ˢ Y | p.1 + p.2 ∉ P}
 
 /-- A pair is bad when its entries lie in `X` and `Y` and its sum misses `P`. -/
-lemma mem_badPairs {X Y P : Finset G} {x y : G} :
+private lemma mem_badPairs {X Y P : Finset G} {x y : G} :
     (x, y) ∈ badPairs X Y P ↔ x ∈ X ∧ y ∈ Y ∧ x + y ∉ P := by
   simp [badPairs, and_assoc]
 
 /-- The solutions of `a + b = c` in the translated sets are exactly the bad pairs. -/
-lemma card_sumTriples_neg_vadd_eq_card_badPairs (X Y P : Finset G) (u v : G) :
+private lemma card_sumTriples_neg_vadd_eq_card_badPairs (X Y P : Finset G) (u v : G) :
     #(ArithmeticRemoval.sumTriples (-u +ᵥ X) (-v +ᵥ Y) (-(u + v) +ᵥ ((X + Y) \ P)))
       = #(badPairs X Y P) := by
   symm
@@ -226,12 +226,12 @@ lemma exists_subset_card_sdiff_le_card_add_le {X Y P : Finset G} (hX : X.Nonempt
 /-! ### The crude covering bound -/
 
 /-- Counting the bad pairs one first coordinate at a time. -/
-lemma sum_card_filter_eq_card_badPairs_left (X Y P : Finset G) :
+private lemma sum_card_filter_eq_card_badPairs_left (X Y P : Finset G) :
     ∑ u ∈ X, #{w ∈ Y | u + w ∉ P} = #(badPairs X Y P) := by
   simp [badPairs, card_filter, sum_product]
 
 /-- Counting the bad pairs one second coordinate at a time. -/
-lemma sum_card_filter_eq_card_badPairs_right (X Y P : Finset G) :
+private lemma sum_card_filter_eq_card_badPairs_right (X Y P : Finset G) :
     ∑ v ∈ Y, #{w ∈ X | w + v ∉ P} = #(badPairs X Y P) := by
   simp [badPairs, card_filter, sum_product_right]
 

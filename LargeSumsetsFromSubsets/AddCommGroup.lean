@@ -5,7 +5,11 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import LargeSumsetsFromSubsets.MediumSizedSubsets.PopularSums
+public import Mathlib.Analysis.Real.Sqrt
+import LargeSumsetsFromSubsets.MediumSizedSubsets.PopularSums
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Large sumsets from medium-sized subsets in abelian groups
@@ -37,7 +41,7 @@ form.
   `#(A' + B') ≥ min ((1 - ε) * #(A₀ + B₀)) (σ * #A₀) (σ * #B₀)`.
 -/
 
-@[expose] public section
+public section
 
 namespace LargeSumsetsFromSubsets
 

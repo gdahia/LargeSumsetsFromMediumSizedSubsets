@@ -7,6 +7,8 @@ module
 
 public import LargeSumsetsFromSubsets.ArithmeticProgression.Basic
 import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Tactic.Lemma
+import Mathlib.Tactic.TypeStar
 
 /-!
 # Blocks of an interval whose translates avoid a sumset
@@ -20,12 +22,10 @@ and the points in between form an interval of at least `min n L` points.
 
 ## Main statements
 
-* `LargeSumsetsFromSubsets.arithProg_add_arithProg`: the sumset of two progressions with the same
-  common difference.
 * `LargeSumsetsFromSubsets.exists_lt_disjoint_image_add_arithProg`: Lemma 12, for one point.
 -/
 
-@[expose] public section
+public section
 
 open Finset
 open scoped Pointwise
@@ -48,7 +48,7 @@ lemma add_arithProg_subset (a b d : G) (m n : ℕ) :
 
 /-- The sumset of two nonempty arithmetic progressions with the same common difference is the
 progression of their combined length. -/
-lemma arithProg_add_arithProg (a b d : G) {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
+private lemma arithProg_add_arithProg (a b d : G) {m n : ℕ} (hm : 0 < m) (hn : 0 < n) :
     arithProg a d m + arithProg b d n = arithProg (a + b) d (m + n - 1) := by
   refine (add_arithProg_subset a b d m n).antisymm ?_
   intro z hz
