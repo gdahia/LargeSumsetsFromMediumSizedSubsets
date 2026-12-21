@@ -85,9 +85,12 @@ lemma exists_card_add_card_sub_one_le_card_add_of_near_intervals {α β : ℝ} (
   obtain ⟨c₈, hc₈⟩ := h₈ α hα hα₁
   obtain ⟨cₑ, hcₑ⟩ := exists_card_eq_disjoint_of_interval_ends hβ
   obtain ⟨γ, hγ, hγβ, hγγ₈⟩ : ∃ γ > (0 : ℝ), 2 ^ 20 * γ ≤ β ∧ 400 * γ ≤ γ₈ :=
-    ⟨min (β / 2 ^ 20) (γ₈ / 400), by positivity, by grind, by grind⟩
+    ⟨min (β / 2 ^ 20) (γ₈ / 400), by positivity,
+      (le_div_iff₀' (by positivity)).1 (min_le_left _ _),
+      (le_div_iff₀' (by positivity)).1 (min_le_right _ _)⟩
   obtain ⟨K, hKₑ, hK₈, hK⟩ : ∃ K : ℝ, cₑ ≤ K ∧ c₈ ≤ K ∧ 6400 ≤ α * β * K :=
-    ⟨max (max cₑ c₈) (6400 / (α * β)), by grind, by grind,
+    ⟨max (max cₑ c₈) (6400 / (α * β)), le_max_of_le_left (le_max_left _ _),
+      le_max_of_le_left (le_max_right _ _),
       (div_le_iff₀' (by positivity)).1 (le_max_right _ _)⟩
   refine ⟨γ, hγ, K, ?_⟩
   intro p hp A B hA hB hAB hBA hABp x y m n hAx hBy c₁ c₂ hc₁A hc₂B hKc₁ hKc₂ hKc
@@ -101,7 +104,7 @@ lemma exists_card_add_card_sub_one_le_card_add_of_near_intervals {α β : ℝ} (
     c₁ c₂ hsum hABp h₁ h₃ hf₁ hf₃ (hKₑ.trans hKc₁) (hKₑ.trans hKc₂)
     ((mul_le_mul_of_nonneg_right hKₑ (by positivity)).trans hKc)
   obtain ⟨A₂, hA₂', B₂, hB₂', hA₂c, hB₂c, hAB₂⟩ := hc₈ p hp A B (s + a₁) (r + b₁) a₂ b₂ c₁ c₂
-    _ (min (#A : ℝ) #B) (by grind) (by linarith [mul_le_mul_of_nonneg_right hγγ₈ hμ])
+    _ (min (#A : ℝ) #B) (by omega) (by linarith [mul_le_mul_of_nonneg_right hγγ₈ hμ])
     (by linarith [mul_le_mul_of_nonneg_right hγβ hμ, mul_le_mul_of_nonneg_right hβ₁ hμ])
     (min_le_left _ _)
     (min_le_right _ _) hαA hαB hA₂ hB₂ (hK₈.trans hKc₁) (hK₈.trans hKc₂) hc₁A hc₂B

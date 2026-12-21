@@ -5,6 +5,7 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import LargeSumsetsFromMediumSizedSubsets.ArithmeticRemoval
 public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Sampling
 import LargeSumsetsFromMediumSizedSubsets.Cleanup
 import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Potential
@@ -33,6 +34,8 @@ value.
 ## Main definitions
 
 * `MediumSizedSubsets.D K`: the cap `100 * K ^ 3` on the sumset term.
+* `MediumSizedSubsets.rho K ε`: the proportion of elements that the cleanup steps may delete.
+* `MediumSizedSubsets.delta K ε`: the proportion of pairs allowed to have an unpopular sum.
 * `MediumSizedSubsets.alpha K ε`: the popularity threshold.
 
 ## Main statements
@@ -42,9 +45,9 @@ value.
 
 ## Implementation notes
 
-The price `Lambda K ε` of deleting one element, the proportion `rho K ε` of elements that the
-cleanup steps may delete, the proportion `delta K ε` of pairs allowed to have an unpopular sum and
-the set `popularSums K ε X Y` of popular sums are private to this file.
+The definitions of `D`, `rho`, `delta` and `alpha` are exposed, so that other projects can unfold
+them to compute explicit constants. The price `Lambda K ε` of deleting one element and the set
+`popularSums K ε X Y` of popular sums are private to this file.
 -/
 
 public section
@@ -60,27 +63,28 @@ noncomputable section
 /-! ### The constants -/
 
 /-- The cap `D` on the sumset term of the potential. -/
-def D (K : ℝ) : ℝ := 100 * K ^ 3
+@[expose] def D (K : ℝ) : ℝ := 100 * K ^ 3
 
 /-- The price `Λ` of deleting one element. -/
 private def Lambda (K ε : ℝ) : ℝ := 4 * D K / ε
 
 /-- The proportion `ρ` of elements that the cleanup steps may delete. -/
-private def rho (K ε : ℝ) : ℝ := ε ^ 2 / (1000 * D K)
+@[expose] def rho (K ε : ℝ) : ℝ := ε ^ 2 / (1000 * D K)
 
 /-- The proportion `δ` of pairs allowed to have an unpopular sum. It is at most the threshold of the
 arithmetic removal lemma for the doubling `16 * D K ^ 7` and the error `rho K ε / D K`. -/
-private def delta (K ε : ℝ) : ℝ :=
+@[expose] def delta (K ε : ℝ) : ℝ :=
   min (min (1 / 2) (rho K ε / 8))
     (ArithmeticRemoval.removalBound (16 * D K ^ 7) (rho K ε / D K))
 
 /-- The popularity threshold `α`: a sum is popular when it has at least `alpha K ε * min #X #Y`
 representations. -/
-def alpha (K ε : ℝ) : ℝ := delta K ε / (36 * K)
+@[expose] def alpha (K ε : ℝ) : ℝ := delta K ε / (36 * K)
 
 variable {K ε : ℝ}
 
-private lemma hundred_le_D (hK : 1 ≤ K) : 100 ≤ D K :=
+/-- The cap `D K` is at least `100`. -/
+lemma hundred_le_D (hK : 1 ≤ K) : 100 ≤ D K :=
   le_mul_of_one_le_right (by norm_num) (one_le_pow₀ hK)
 
 private lemma D_pos (hK : 1 ≤ K) : 0 < D K := by

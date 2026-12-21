@@ -658,7 +658,7 @@ private lemma sixty_six_mul_le_and_floor_add_le {p : ℕ} {β γ : ℝ} (hβ : �
     linarith [mul_nonneg hβ0 (Nat.cast_nonneg (α := ℝ) p), Nat.cast_nonneg (α := ℝ) b]
   have hL : ⌊β * p / 8⌋₊ ≤ β * p / 8 := Nat.floor_le (by positivity)
   have h67 := sixty_seven_mul_le_min (by linarith) hc
-  refine ⟨by grind, by grind, ?_, ?_⟩ <;> rify at hM hN ⊢
+  refine ⟨by omega, by omega, ?_, ?_⟩ <;> rify at hM hN ⊢
   · linarith [mul_le_mul_of_nonneg_right hγβ (Nat.cast_nonneg (α := ℝ) p),
       mul_nonneg hγ.le (Nat.cast_nonneg (α := ℝ) p)]
   · linarith [mul_le_mul_of_nonneg_right hβ (Nat.cast_nonneg (α := ℝ) p),
@@ -696,6 +696,8 @@ lemma exists_interval_ends {p : ℕ} (hp : p.Prime) {β γ : ℝ} (hβ : β ≤ 
   obtain ⟨v, N, hv⟩ := exists_isMaxNearInterval hn hcB
   obtain ⟨hcM, hcN, hsum, hLp⟩ := sixty_six_mul_le_and_floor_add_le hβ hγ hγβ hAB hc
     hu.le_card_add hv.le_card_add hu.card_le_add hv.card_le_add
+  -- `grind` would otherwise put the numerals of these hypotheses in the proof terms.
+  clear hβ hγβ
   set L := ⌊β * p / 8⌋₊
   obtain ⟨ℓ₁, hℓ₁, ℓ₁', hℓ₁', heq₁, hfar₁⟩ := exists_left_end hp (s := u - L) (r := v - L)
     (by rwa [sub_add_cancel]) (by rwa [sub_add_cancel]) (by grind) (by grind) (by grind)

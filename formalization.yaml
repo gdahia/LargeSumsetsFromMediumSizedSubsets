@@ -11,8 +11,9 @@ project:
     and B and integers c₁ ≤ |A| and c₂ ≤ |B| with c₁c₂ > c(σ, ε) max(|A|, |B|), there are subsets
     A₀ and B₀ containing all but an ε proportion of A and B such that c₁ random points of A₀ and
     c₂ random points of B₀ have a sumset of expected size greater than min((1 - ε)|A₀ + B₀|,
-    σ|A₀|, σ|B₀|). The results that the paper quotes from the authors' Large sumsets from small
-    subsets come from the formalization LargeSumsetsFromSmallSubsets.
+    σ|A₀|, σ|B₀|). The proofs follow the paper, with two exceptions. The proof of Theorem 1
+    uses a weaker form of Theorem 5. The proof of Theorem 2 replaces Theorem 3, which is due to
+    Shao, with a minimization argument and the triangle removal lemma.
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -36,8 +37,7 @@ sources:
     note: >-
       Theorems 1 and 2. Theorem 2 is proved without Theorem 3 of the paper (Shao). The proof of
       Theorem 1 uses a weaker form of Theorem 5 of the paper, with the subsets of B depending on
-      the set A, and its sample of Y is adapted to that form as explained in simplified_proof.tex.
-      See fidelity.divergences.
+      the set A. See fidelity.divergences.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "Large sumsets from small subsets"
@@ -162,7 +162,7 @@ automation:
     them to AddCommGroup.lean and ZMod.lean, split the proof of Theorem 1 into stage modules,
     renamed the constants and several definitions, and restyled every module with subagents
     working in parallel. Finally, the agent moved the project to Lean and Mathlib v4.37.1 and
-    made private every declaration that no other module uses. Every proof is checked by Lean.
+    made private the declarations that no other module uses. Every proof is checked by Lean.
 
 fidelity:
   divergences: >-

@@ -174,7 +174,7 @@ private lemma exists_card_eq_card_sdiff_disjoint (hp : p.Prime) {α β δ μ K :
   have : NeZero p := ⟨hp.ne_zero⟩
   have hαβ := mul_pos hα hβ
   have hβμ : 6400 ≤ β * μ := by nlinarith
-  obtain ⟨hb₂, hb₂'⟩ := abs_le.1 (abs_card_sub_le_of_card_symmDiff_le (by grind) hB₂)
+  obtain ⟨hb₂, hb₂'⟩ := abs_le.1 (abs_card_sub_le_of_card_symmDiff_le (by omega) hB₂)
   refine exists_card_eq_disjoint_add_of_disjoint (L := ⌊β * p / 8⌋₊) (l := ⌊β * μ / 48⌋₊)
     (t := ⌊β * μ / 200⌋₊) hp₂ ?_ ?_ ?_
     (disjoint_of_subset_right (arithProg_sub_subset s hL₁ hL₃) sdiff_disjoint) ?_ ?_ ?_ ?_ ?_
@@ -238,7 +238,7 @@ lemma exists_card_eq_card_sdiff_add_card_sdiff_disjoint (hp : p.Prime) {α β δ
         #Z + #S = #(A \ arithProg (s + a₁) 1 a₂) + #(B \ arithProg (r + b₁) 1 b₂) ∧
         Disjoint S Z ∧ Disjoint S (arithProg (s + a₁) 1 a₂ + arithProg (r + b₁) 1 b₂) := by
   have hcount := card_inter_ends_add_card_sdiff_eq A B s r (a₁ := a₁) (a₂ := a₂) (a₃ := a₃)
-    (b₁ := b₁) (b₂ := b₂) (b₃ := b₃) (by grind) (by grind)
+    (b₁ := b₁) (b₂ := b₂) (b₃ := b₃) (by omega) (by omega)
   have hK₀ : 0 ≤ K := by nlinarith [mul_pos hα hβ]
   have he : #(A \ arithProg (s + a₁) 1 a₂) + #(B \ arithProg (r + b₁) 1 b₂) ≤ 2 * δ := by
     grw [card_le_card (symmDiff_subset_sdiff (s := A)),
@@ -246,24 +246,25 @@ lemma exists_card_eq_card_sdiff_add_card_sdiff_disjoint (hp : p.Prime) {α β δ
     linarith
   obtain ⟨X₁, hX₁, Y₁, hY₁, hX₁c, hY₁c, S₁, hS₁, hS₁c, hS₁Z, hS₁IJ⟩ :=
     exists_card_eq_card_sdiff_disjoint hp hα hα₁ hβ hβ₁ (W := Z) (s := s) (r := r) (a₂ := a₂)
-      (b₁ := b₁) (b₂ := b₂) hμB hαB hμp hKμ hK hδ hL₁ hL₃ (by grind) hB₂ (by grind) (mod_cast he)
+      (b₁ := b₁) (b₂ := b₂) hμB hαB hμp hKμ hK hδ hL₁ hL₃ (by omega) hB₂ (by omega) (mod_cast he)
       hc₂B hKc₂ ((mul_le_mul_of_nonneg_left (le_max_left _ _) (by positivity)).trans hKc)
   obtain ⟨X₂, hX₂, Y₂, hY₂, hX₂c, hY₂c, S₂, hS₂, hS₂c, hS₂W, hS₂IJ⟩ :=
     exists_card_eq_card_sdiff_disjoint hp hα hα₁ hβ hβ₁ (W := Z ∪ S₁) (s := r) (r := s)
-      (a₂ := b₂) (b₁ := a₁) (b₂ := a₂) hμA hαA hμp hKμ hK hδ hL₁' hL₃' (by grind) hA₂
-      (by grind [card_union_le Z S₁]) (mod_cast he) hc₁A hKc₁
+      (a₂ := b₂) (b₁ := a₁) (b₂ := a₂) hμA hαA hμp hKμ hK hδ hL₁' hL₃' (by omega) hA₂
+      (by have := card_union_le Z S₁; omega) (mod_cast he) hc₁A hKc₁
       ((mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity)).trans
         (hKc.trans_eq (mul_comm _ _)))
   obtain ⟨hS₂Z, hS₂S₁⟩ := disjoint_union_right.1 hS₂W
   refine ⟨X₁ ∪ Y₂, union_subset (hX₁.trans sdiff_subset) hY₂, Y₁ ∪ X₂,
-    union_subset hY₁ (hX₂.trans sdiff_subset), by grind [card_union_le],
-    by grind [card_union_le], S₁ ∪ S₂, ?_, ?_, disjoint_union_left.2 ⟨hS₁Z, hS₂Z⟩,
+    union_subset hY₁ (hX₂.trans sdiff_subset), by grw [card_union_le, hX₁c, hY₂c]; linarith,
+    by grw [card_union_le, hY₁c, hX₂c]; linarith, S₁ ∪ S₂,
+    ?_, ?_, disjoint_union_left.2 ⟨hS₁Z, hS₂Z⟩,
     disjoint_union_left.2 ⟨hS₁IJ, hS₂IJ.mono_right (add_comm _ _).subset⟩⟩
   · grw [hS₁, hS₂]
     rw [add_comm X₂ Y₂]
     exact union_subset (add_subset_add subset_union_left subset_union_left)
       (add_subset_add subset_union_right subset_union_right)
   · rw [card_union_of_disjoint hS₂S₁.symm, hS₁c, hS₂c]
-    grind
+    omega
 
 end LargeSumsetsFromMediumSizedSubsets

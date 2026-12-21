@@ -3,12 +3,9 @@
 Lean 4 formalization of the main results of Béla Bollobás, Imre Leader and Marius Tiba,
 [*Large sumsets from medium-sized subsets*](https://arxiv.org/abs/2206.09366): Theorems 1 and 2.
 
-The proofs follow the paper. The one exception is the proof of Theorem 1, which uses a weaker form
-of Theorem 5, as explained in the write-up [*Large sumsets from medium-sized subsets: Theorem 8
-from a weaker form of Theorem 5*](simplified_proof.tex). The results that the paper quotes from the
-same authors' [*Large sumsets from small subsets*](https://arxiv.org/abs/2204.07559) come from the
-Lean formalization
-[LargeSumsetsFromSmallSubsets](https://github.com/gdahia/LargeSumsetsFromSmallSubsets).
+The proofs follow the paper, with two exceptions. The proof of Theorem 1 uses a weaker form of
+Theorem 5. The proof of Theorem 2 replaces Theorem 3, which is due to Shao, with a minimization
+argument and the triangle removal lemma.
 
 ## Results
 

@@ -9,7 +9,7 @@ public import LargeSumsetsFromMediumSizedSubsets.ArithmeticRemoval.TripartiteGra
 import Mathlib.Tactic.Rify
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -152,7 +152,8 @@ end RemovedEdges
 /-- The threshold below which the number of solutions of `a + b = c` must lie in the arithmetic
 removal lemma, `exists_subset_card_sdiff_le_forall_add_ne`. It is a fixed multiple of the triangle
 removal bound. -/
-noncomputable def removalBound (K ε : ℝ) : ℝ := triangleRemovalBound (ε / (36 * (1 + K) ^ 2)) / 2
+@[expose] noncomputable def removalBound (K ε : ℝ) : ℝ :=
+  triangleRemovalBound (ε / (36 * (1 + K) ^ 2)) / 2
 
 /-- The removal threshold is positive. -/
 lemma removalBound_pos {K ε : ℝ} (hK : 0 ≤ K) (hε : 0 < ε) : 0 < removalBound K ε :=

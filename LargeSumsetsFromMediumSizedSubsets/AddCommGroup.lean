@@ -5,8 +5,8 @@ Authors: Gabriel Dahia
 -/
 module
 
+public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.PopularSums
 public import Mathlib.Analysis.Real.Sqrt
-import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.PopularSums
 import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
@@ -52,7 +52,7 @@ noncomputable section
 /-- The constant `c(σ, ε)` of Theorem 2 of Bollobás, Leader and Tiba: the constant
 `36 / (ε * alpha K ε)` of `MediumSizedSubsets.exists_subset_min_le_expectCardAdd` for
 `K = 2 * max σ 1` and `min ε 1 / 2` in place of `ε`. -/
-def MediumSizedSubsets.c (σ ε : ℝ) : ℝ :=
+@[expose] def MediumSizedSubsets.c (σ ε : ℝ) : ℝ :=
   36 / (min ε 1 / 2 * alpha (2 * max σ 1) (min ε 1 / 2))
 
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
