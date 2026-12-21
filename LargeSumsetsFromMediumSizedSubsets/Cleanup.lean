@@ -9,7 +9,6 @@ public import LargeSumsetsFromMediumSizedSubsets.ArithmeticRemoval
 import Mathlib.Algebra.Group.Action.Pointwise.Finset
 import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
 import Mathlib.Tactic.Rify
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 

@@ -12,7 +12,6 @@ import LargeSumsetsFromSmallSubsets.NearCauchyDavenport
 import LargeSumsetsFromMediumSizedSubsets.AddCommGroup
 import LargeSumsetsFromMediumSizedSubsets.SubsetSampling
 import Mathlib.Tactic.NormNum.GCD
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 

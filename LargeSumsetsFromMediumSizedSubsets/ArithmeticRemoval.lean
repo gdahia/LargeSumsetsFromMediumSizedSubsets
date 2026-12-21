@@ -7,8 +7,6 @@ module
 
 public import LargeSumsetsFromMediumSizedSubsets.ArithmeticRemoval.TripartiteGraph
 import Mathlib.Tactic.Rify
-public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
-public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar

@@ -6,8 +6,6 @@ Authors: Gabriel Dahia
 module
 
 public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.PopularSums
-public import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 

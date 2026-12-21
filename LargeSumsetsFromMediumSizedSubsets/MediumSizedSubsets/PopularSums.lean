@@ -10,7 +10,6 @@ public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Sampling
 import LargeSumsetsFromMediumSizedSubsets.Cleanup
 import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Potential
 import Mathlib.Data.Finset.CastCard
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
