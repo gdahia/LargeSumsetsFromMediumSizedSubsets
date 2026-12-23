@@ -5,7 +5,14 @@ project:
   name: "Large sumsets from medium-sized subsets"
   description: >-
     Lean 4 formalization of Theorems 1 and 2 of Bollobás, Leader and Tiba, Large sumsets from
-    medium-sized subsets, arXiv:2206.09366.
+    medium-sized subsets, arXiv:2206.09366. In what follows, each constant c depends only on the
+    parameters named before it, and c₁ and c₂ are any integers with 1 ≤ c₁ ≤ |A|, 1 ≤ c₂ ≤ |B| and
+    c₁c₂ ≥ c max(|A|, |B|). In Z_p, for α, β > 0 there is c such that if A and B are nonempty, α|B|
+    ≤ |A|, α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, then some A' ⊆ A and B' ⊆ B of c₁ and c₂ points have
+    |A' + B'| ≥ |A| + |B| - 1. In abelian groups, for K real and ε > 0 there is c such that for all
+    finite nonempty sets A and B there are A₀ ⊆ A and B₀ ⊆ B containing all but an ε proportion of A
+    and B for which the sets A' of c₁ random points of A₀ and B' of c₂ random points of B₀ satisfy
+    E|A' + B'| ≥ min((1 - ε)|A₀ + B₀|, K|A₀|, K|B₀|).
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
