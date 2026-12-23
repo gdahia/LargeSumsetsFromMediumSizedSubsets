@@ -198,8 +198,9 @@ fidelity:
 
     Statements. In Theorem 2, the sets A* and B* of the paper are A₀ and B₀. The random
     points are the values of uniformly random functions Fin c₁ → A₀ and Fin c₂ → B₀, and the
-    expectation is the average over all pairs of such functions. In Theorems 1 and 2 the constants are explicit and of tower type, CauchyDavenportBound.c α β
-    and MediumSizedSubsets.c K ε, both defined through Mathlib's triangleRemovalBound.
+    expectation is the average over all pairs of such functions. In Theorems 1 and 2 the constants
+    are explicit and of tower type, CauchyDavenportBound.c α β and MediumSizedSubsets.c K ε, both
+    defined through Mathlib's triangleRemovalBound.
 
 review:
   status: "unchecked"

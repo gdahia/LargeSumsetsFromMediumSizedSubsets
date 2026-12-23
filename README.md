@@ -10,10 +10,7 @@ the triangle removal lemma.
 
 ## Results
 
-All sets are finite, $p$ is a prime, and $\mathbb{Z}\_p$ is `ZMod p`. Theorem numbers are those of
-the paper. The $c$ that a theorem provides depends only on the parameters it names before it, not
-on $p$, the group or the sets. It is explicit in the Lean statements, where it is defined through
-Mathlib's `triangleRemovalBound`.
+All sets are finite, $p$ is a prime, and $\mathbb{Z}\_p$ is `ZMod p`.
 
 **Theorem 1**
 (`LargeSumsetsFromMediumSizedSubsets.exists_subset_card_eq_card_add_card_sub_one_le_card_add`). Let
