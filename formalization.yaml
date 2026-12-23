@@ -203,9 +203,13 @@ fidelity:
     defined through Mathlib's triangleRemovalBound.
 
 review:
-  status: "unchecked"
-  reviewers: []
-  notes: "Unreviewed"
+  status: "self-assessed"
+  reviewers:
+    - "Gabriel Dahia"
+  notes: >-
+    Gabriel Dahia reviewed all the statements in
+    LargeSumsetsFromMediumSizedSubsetsPalomar/Challenge.lean for correctness and for fidelity to
+    the paper.
 
 alignment:
   namespace: "LargeSumsetsFromMediumSizedSubsets"
