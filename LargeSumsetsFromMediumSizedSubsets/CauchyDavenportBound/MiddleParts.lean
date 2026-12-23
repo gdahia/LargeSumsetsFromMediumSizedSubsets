@@ -73,34 +73,41 @@ private lemma mul_max_le_min_mul_min_of_le {α c : ℝ} {a b x y c₁ c₂ : ℕ
     _ = (α / 2 * c₁) * (α / 2 * c₂) := by ring
     _ ≤ min (c₁ : ℝ) x * min (c₂ : ℝ) y := by gcongr
 
-/-- Theorem 8 for the middle parts. There is `γ₈ > 0` such that for `0 < α ≤ 1` there is `c` with
-the following property. Let `A` and `B` be within `δ` of intervals `I` and `J` of total length at
-most `p`, where `3 * δ ≤ min (γ₈ * μ) μ` and `α * #A, α * #B ≤ μ ≤ #A, #B`. If `c ≤ c₁ ≤ #A` and
+/-- Theorem 8 for the middle parts. Let `0 < α ≤ 1` and `c = 10 ^ 20 / α ^ 6`. Let `A` and `B` be
+within `δ` of intervals `I` and `J` of total length at most `p`, where
+`3 * δ ≤ min (μ / 409600) μ` and `α * #A, α * #B ≤ μ ≤ #A, #B`. If `c ≤ c₁ ≤ #A` and
 `c ≤ c₂ ≤ #B` satisfy `c * max #A #B ≤ c₁ * c₂`, then some subsets of `A ∩ I` and `B ∩ J` with at
 most `c₁` and `c₂` elements have `#(A ∩ I) + #(B ∩ J) - 1` sums. -/
 lemma exists_card_inter_add_card_inter_sub_one_le_card_add :
-    ∃ γ₈ > (0 : ℝ), ∀ α > (0 : ℝ), α ≤ 1 → ∃ c : ℝ, ∀ p : ℕ, p.Prime →
+    ∀ α > (0 : ℝ), α ≤ 1 → ∀ p : ℕ, p.Prime →
       ∀ (A B : Finset (ZMod p)) (x y : ZMod p) (m n c₁ c₂ : ℕ) (δ μ : ℝ), m + n ≤ p →
-      3 * δ ≤ γ₈ * μ → 3 * δ ≤ μ → μ ≤ #A → μ ≤ #B → α * #A ≤ μ → α * #B ≤ μ →
+      3 * δ ≤ 1 / 409600 * μ → 3 * δ ≤ μ → μ ≤ #A → μ ≤ #B → α * #A ≤ μ → α * #B ≤ μ →
       #(A ∆ arithProg x 1 m) ≤ δ → #(B ∆ arithProg y 1 n) ≤ δ →
-      c ≤ c₁ → c ≤ c₂ → c₁ ≤ #A → c₂ ≤ #B → c * max (#A : ℝ) #B ≤ c₁ * c₂ →
+      10 ^ 20 / α ^ 6 ≤ c₁ → 10 ^ 20 / α ^ 6 ≤ c₂ → c₁ ≤ #A → c₂ ≤ #B →
+      10 ^ 20 / α ^ 6 * max (#A : ℝ) #B ≤ c₁ * c₂ →
       ∃ A' ⊆ A ∩ arithProg x 1 m, ∃ B' ⊆ B ∩ arithProg y 1 n, #A' ≤ c₁ ∧ #B' ≤ c₂ ∧
         #(A ∩ arithProg x 1 m) + #(B ∩ arithProg y 1 n) - 1 ≤ #(A' + B') := by
-  obtain ⟨γ₈, hγ₈, h₈⟩ :=
-    exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_arithProg
-  refine ⟨γ₈, hγ₈, ?_⟩
   intro α hα hα₁
-  obtain ⟨c₈, hc₈⟩ := h₈ (α / 2) (by positivity)
-  refine ⟨max (4 * max c₈ 0 / α ^ 2) 1, ?_⟩
+  have hc₈ := exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_arithProg
+    (half_pos hα) (by linarith : α / 2 ≤ 1)
+  have hC : max (4 * max (10 ^ 18 / (α / 2) ^ 4) 0 / α ^ 2) 1 ≤ 10 ^ 20 / α ^ 6 := by
+    have h : 1 ≤ 1 / α ^ 6 := (one_le_div (by positivity)).2 (pow_le_one₀ hα.le hα₁)
+    rw [max_eq_left (by positivity : (0 : ℝ) ≤ 10 ^ 18 / (α / 2) ^ 4), (by field_simp; ring :
+      4 * (10 ^ 18 / (α / 2) ^ 4) / α ^ 2 = 64 * 10 ^ 18 * (1 / α ^ 6)),
+      div_eq_mul_one_div (10 ^ 20)]
+    exact max_le (by gcongr; norm_num) (by linarith)
   intro p hp A B x y m n c₁ c₂ δ μ hmn hδγ hδμ hμA hμB hαA hαB hA hB hcc₁ hcc₂ hc₁A hc₂B hc
+  replace hcc₁ := hC.trans hcc₁
+  replace hcc₂ := hC.trans hcc₂
+  replace hc := (mul_le_mul_of_nonneg_right hC (by positivity)).trans hc
   obtain ⟨hmμ, hαm, hAI⟩ :=
     mul_le_card_inter_of_card_symmDiff_le (by grind) hα hα₁ hδμ hμA hαA hA
   obtain ⟨hnμ, hαn, hBJ⟩ :=
     mul_le_card_inter_of_card_symmDiff_le (by grind) hα hα₁ hδμ hμB hαB hB
   obtain ⟨hc₁, hc₂⟩ : 1 ≤ c₁ ∧ 1 ≤ c₂ := ⟨Nat.one_le_cast.1 ((le_max_right _ _).trans hcc₁),
     Nat.one_le_cast.1 ((le_max_right _ _).trans hcc₂)⟩
-  have hδ : δ ≤ γ₈ * min (m : ℝ) n := by
-    nlinarith [mul_le_mul_of_nonneg_left (le_min hmμ hnμ) hγ₈.le, (Nat.cast_nonneg _).trans hA]
+  have hδ : δ ≤ 1 / 409600 * min (m : ℝ) n := by
+    linarith [le_min hmμ hnμ, (Nat.cast_nonneg _).trans hA]
   obtain ⟨A', hA', B', hB', hA'c, hB'c, hAB'⟩ := hc₈ p hp x y m n (A ∩ arithProg x 1 m)
     (B ∩ arithProg y 1 n) (min c₁ #(A ∩ arithProg x 1 m)) (min c₂ #(B ∩ arithProg y 1 n))
     inter_subset_right inter_subset_right hmn (by linarith)

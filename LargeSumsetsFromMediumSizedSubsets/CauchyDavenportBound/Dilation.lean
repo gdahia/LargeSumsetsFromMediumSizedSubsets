@@ -8,6 +8,7 @@ module
 public import LargeSumsetsFromMediumSizedSubsets.ArithmeticProgression.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import LargeSumsetsFromMediumSizedSubsets.CauchyDavenportBound.NearIntervals
+public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Constant
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.Lemma
 
@@ -31,6 +32,8 @@ open Finset
 open scoped Pointwise symmDiff
 
 namespace LargeSumsetsFromMediumSizedSubsets
+
+open MediumSizedSubsets (c)
 
 variable {p : ℕ}
 
@@ -64,19 +67,21 @@ of `exists_card_add_card_sub_one_le_card_add_of_near_intervals` for sets near ar
 progressions with the same common difference `d ≠ 0`, obtained by multiplying by `d⁻¹`. -/
 lemma exists_card_add_card_sub_one_le_card_add_of_near_arithProg {α β : ℝ} (hα : 0 < α)
     (hα₁ : α ≤ 1) (hβ : 0 < β) (hβ₁ : β ≤ 1 / 1024) :
-    ∃ γ > (0 : ℝ), ∃ K : ℝ, ∀ p : ℕ, p.Prime → ∀ A B : Finset (ZMod p), A.Nonempty →
+    ∀ p : ℕ, p.Prime → ∀ A B : Finset (ZMod p), A.Nonempty →
       B.Nonempty → α * #B ≤ #A → #A ≤ α⁻¹ * #B → #A + #B ≤ (1 - β) * p →
-      ∀ (a b d : ZMod p) (m n : ℕ), d ≠ 0 → #(A ∆ arithProg a d m) ≤ γ * min (#A : ℝ) #B →
-      #(B ∆ arithProg b d n) ≤ γ * min (#A : ℝ) #B →
-      ∀ c₁ c₂ : ℕ, c₁ ≤ #A → c₂ ≤ #B → K ≤ c₁ → K ≤ c₂ → K * max (#A : ℝ) #B ≤ c₁ * c₂ →
+      ∀ (a b d : ZMod p) (m n : ℕ), d ≠ 0 →
+      #(A ∆ arithProg a d m) ≤ β / 2 ^ 20 * min (#A : ℝ) #B →
+      #(B ∆ arithProg b d n) ≤ β / 2 ^ 20 * min (#A : ℝ) #B →
+      ∀ c₁ c₂ : ℕ, c₁ ≤ #A → c₂ ≤ #B → 16 * c (4 / α) (α * β / 10 ^ 11) ≤ (c₁ : ℝ) →
+      16 * c (4 / α) (α * β / 10 ^ 11) ≤ (c₂ : ℝ) →
+      16 * c (4 / α) (α * β / 10 ^ 11) * max (#A : ℝ) #B ≤ c₁ * c₂ →
       ∃ A' ⊆ A, ∃ B' ⊆ B, #A' ≤ (3 + 2 * ⌈192 / (α * β)⌉₊) * c₁ ∧
         #B' ≤ (3 + 2 * ⌈192 / (α * β)⌉₊) * c₂ ∧ #A + #B - 1 ≤ #(A' + B') := by
-  obtain ⟨γ, hγ, K, hK⟩ := exists_card_add_card_sub_one_le_card_add_of_near_intervals hα hα₁ hβ hβ₁
-  refine ⟨γ, hγ, K, ?_⟩
   intro p hp A B hA hB hAB hBA hABp a b d m n hd hAP hBQ c₁ c₂ hc₁A hc₂B hKc₁ hKc₂ hKc
   have := Fact.mk hp
   apply exists_card_add_of_image_mul hp (inv_ne_zero hd)
-  refine hK p hp _ _ (hA.image _) (hB.image _) ?_ ?_ ?_ (d⁻¹ * a) (d⁻¹ * b) m n ?_ ?_ c₁ c₂ ?_ ?_
+  refine exists_card_add_card_sub_one_le_card_add_of_near_intervals hα hα₁ hβ hβ₁ p hp _ _
+    (hA.image _) (hB.image _) ?_ ?_ ?_ (d⁻¹ * a) (d⁻¹ * b) m n ?_ ?_ c₁ c₂ ?_ ?_
     hKc₁ hKc₂ ?_ <;>
     simpa [card_image_mul_symmDiff_arithProg hp hd,
       card_image_of_injective _ (mul_right_injective₀ (inv_ne_zero hd))]

@@ -432,25 +432,62 @@ private lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_fewTran
       (by grw [le_max_right (#X : ℝ) #Y, hc, mul_comm])
     exact ⟨X', hX', Y', hY', hX'c, hY'c, by rwa [add_comm #X, add_comm X']⟩
 
+/-- The sizes of the samples of Theorem 8, for `γ₀ = 1 / 1600`, satisfy
+`16 * (t + 1) * (K + 1) ≤ 10 ^ 18 / α ^ 4`. -/
+private lemma sixteen_mul_le_div_pow {α : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1) {k t : ℕ}
+    (hk : k ≤ 257 / α) (ht : t ≤ 204801 / α) :
+    16 * ((t : ℝ) + 1) * ((max ((t + 1) * (k ^ 2 + 2 * k + 10)) 204800 : ℕ) + 1) ≤
+      10 ^ 18 / α ^ 4 := by
+  have h1 : 1 ≤ 1 / α := (one_le_div hα).2 hα₁
+  rw [div_eq_mul_one_div] at hk ht
+  rw [(by ring : (10 : ℝ) ^ 18 / α ^ 4 = 10 ^ 18 * (1 / α) ^ 4)]
+  generalize 1 / α = x at h1 hk ht ⊢
+  have ht' : (t : ℝ) + 1 ≤ 204802 * x := by linarith
+  have hk' : (k : ℝ) ^ 2 + 2 * k + 10 ≤ 66600 * x ^ 2 := by
+    grw [hk]
+    nlinarith
+  have hK : ((max ((t + 1) * (k ^ 2 + 2 * k + 10)) 204800 : ℕ) : ℝ) + 1 ≤ 14 * 10 ^ 9 * x ^ 3 := by
+    have h3 : 1 ≤ x ^ 3 := one_le_pow₀ h1
+    have h : ((t : ℝ) + 1) * (k ^ 2 + 2 * k + 10) ≤ 204802 * x * (66600 * x ^ 2) := by gcongr
+    push_cast
+    rw [← le_sub_iff_add_le]
+    exact max_le (by nlinarith) (by nlinarith)
+  grw [ht', hK]
+  nlinarith [pow_nonneg (zero_le_one.trans h1) 4]
+
 /-- **Theorem 8** of Bollobás, Leader and Tiba for intervals of integers. -/
-private lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_Ico :
-    ∃ γ > (0 : ℝ), ∀ α > (0 : ℝ), ∃ c : ℝ, ∀ (a b : ℤ) (m n : ℕ) (X Y : Finset ℤ) (c₁ c₂ : ℕ),
+private lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_Ico {α : ℝ}
+    (hα : 0 < α) (hα₁ : α ≤ 1) :
+    ∀ (a b : ℤ) (m n : ℕ) (X Y : Finset ℤ) (c₁ c₂ : ℕ),
       X ⊆ Ico a (a + m) → Y ⊆ Ico b (b + n) → α * n ≤ m → m ≤ α⁻¹ * n →
-      #(Ico a (a + m) \ X) ≤ γ * min (m : ℝ) n → #(Ico b (b + n) \ Y) ≤ γ * min (m : ℝ) n →
-      1 ≤ c₁ → c₁ ≤ #X → 1 ≤ c₂ → c₂ ≤ #Y → c * max (#X : ℝ) #Y ≤ c₁ * c₂ →
+      #(Ico a (a + m) \ X) ≤ 1 / 409600 * min (m : ℝ) n →
+      #(Ico b (b + n) \ Y) ≤ 1 / 409600 * min (m : ℝ) n →
+      1 ≤ c₁ → c₁ ≤ #X → 1 ≤ c₂ → c₂ ≤ #Y → 10 ^ 18 / α ^ 4 * max (#X : ℝ) #Y ≤ c₁ * c₂ →
       ∃ X' ⊆ X, ∃ Y' ⊆ Y, #X' = c₁ ∧ #Y' = c₂ ∧ #X + #Y - 1 ≤ #(X' + Y') := by
-  obtain ⟨γ₀, hγ₀, hT⟩ := exists_fewTranslatesInt
-  refine ⟨min γ₀ 1 / 256, by positivity, ?_⟩
-  intro α hα
-  obtain ⟨c₀, hc₀⟩ := hT (min α 1 / 2) (by positivity)
-  obtain ⟨t, ht⟩ := exists_pow_lt_of_lt_one (by positivity : 0 < min α 1 * min γ₀ 1 / 128)
-    (by norm_num : (1 / 2 : ℝ) < 1)
-  refine ⟨16 * (t + 1) * (max ((t + 1) * c₀) ⌈128 / min γ₀ 1⌉₊ + 1), ?_⟩
   intro a b m n X Y c₁ c₂ hX hY hαn hαm hXI hYJ hc₁ hc₁X hc₂ hc₂Y hc
-  exact exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_fewTranslatesInt
-    (hc₀.mono (min_le_left _ _)) (by positivity) (min_le_right _ _) (by positivity)
-    (min_le_right _ _) ht.le (le_max_left _ _) (Nat.ceil_le.1 (le_max_right _ _)) hX hY
-    (by grw [min_le_left α 1, hαn]) (by grw [hαm, min_le_left α 1]) hXI hYJ hc₁ hc₁X hc₂ hc₂Y hc
+  have hk : 64 / (min (α / 2) 1 / 2) = 256 / α := by
+    rw [min_eq_left (by linarith)]
+    ring
+  have hT := fewTranslatesInt (half_pos hα)
+  rw [hk] at hT
+  have h1 : 1 ≤ 1 / α := (one_le_div hα).2 hα₁
+  have ht : (1 / 2 : ℝ) ^ ⌈204800 / α⌉₊ ≤ α * (1 / 1600) / 128 := by
+    rw [one_div_pow, (by field_simp; ring : α * (1 / 1600) / 128 = 1 / (204800 / α))]
+    gcongr
+    exact (Nat.le_ceil _).trans (mod_cast Nat.lt_two_pow_self.le)
+  refine exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_fewTranslatesInt
+    (K := max ((⌈204800 / α⌉₊ + 1) * (⌈256 / α⌉₊ ^ 2 + 2 * ⌈256 / α⌉₊ + 10)) 204800)
+    hT (by norm_num) (by norm_num) hα hα₁ ht (le_max_left _ _)
+    ((by norm_num : (128 : ℝ) / (1 / 1600) = 204800).trans_le (mod_cast le_max_right _ _)) hX hY hαn
+    hαm (by rwa [(by norm_num : (1 : ℝ) / 1600 / 256 = 1 / 409600)])
+    (by rwa [(by norm_num : (1 : ℝ) / 1600 / 256 = 1 / 409600)]) hc₁ hc₁X hc₂ hc₂Y
+    (hc.trans' (mul_le_mul_of_nonneg_right (sixteen_mul_le_div_pow hα hα₁ ?_ ?_) (by positivity)))
+  · refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
+    rw [div_eq_mul_one_div, div_eq_mul_one_div 257]
+    linarith
+  · refine (Nat.ceil_lt_add_one (by positivity)).le.trans ?_
+    rw [div_eq_mul_one_div, div_eq_mul_one_div 204801]
+    linarith
 
 /-! ### Intervals of `ZMod p` -/
 
@@ -513,28 +550,28 @@ private lemma card_image_liftFrom_add_le {x y : ZMod p} {m n : ℕ} (hmn : m + n
 end ZMod
 
 /-- **Theorem 8** of Bollobás, Leader and Tiba, for intervals written as arithmetic progressions.
-There is `γ > 0` such that for `α > 0` there is `c` with the following property. Let `X` and `Y` be
+Let `0 < α ≤ 1` and let `X` and `Y` be
 subsets of intervals `I` and `J` of `ZMod p` with `m` and `n` elements, `m + n ≤ p`,
-`α * n ≤ m ≤ α⁻¹ * n`, missing at most `γ * min m n` points of `I` and of `J`. For `1 ≤ c₁ ≤ #X` and
-`1 ≤ c₂ ≤ #Y` with `c₁ * c₂ ≥ c * max #X #Y` there are `X' ⊆ X` and `Y' ⊆ Y` with `c₁` and `c₂`
+`α * n ≤ m ≤ α⁻¹ * n`, missing at most `min m n / 409600` points of `I` and of `J`. For
+`1 ≤ c₁ ≤ #X` and `1 ≤ c₂ ≤ #Y` with `c₁ * c₂ ≥ 10 ^ 18 / α ^ 4 * max #X #Y` there are `X' ⊆ X` and
+`Y' ⊆ Y` with `c₁` and `c₂`
 elements and `#(X' + Y') ≥ #X + #Y - 1`. -/
-lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_arithProg :
-    ∃ γ > (0 : ℝ), ∀ α > (0 : ℝ), ∃ c : ℝ, ∀ p : ℕ, p.Prime →
+lemma exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_arithProg {α : ℝ}
+    (hα : 0 < α) (hα₁ : α ≤ 1) :
+    ∀ p : ℕ, p.Prime →
       ∀ (x y : ZMod p) (m n : ℕ) (X Y : Finset (ZMod p)) (c₁ c₂ : ℕ),
       X ⊆ arithProg x 1 m → Y ⊆ arithProg y 1 n → m + n ≤ p → α * n ≤ m → m ≤ α⁻¹ * n →
-      #(arithProg x 1 m \ X) ≤ γ * min (m : ℝ) n → #(arithProg y 1 n \ Y) ≤ γ * min (m : ℝ) n →
-      1 ≤ c₁ → c₁ ≤ #X → 1 ≤ c₂ → c₂ ≤ #Y → c * max (#X : ℝ) #Y ≤ c₁ * c₂ →
+      #(arithProg x 1 m \ X) ≤ 1 / 409600 * min (m : ℝ) n →
+      #(arithProg y 1 n \ Y) ≤ 1 / 409600 * min (m : ℝ) n →
+      1 ≤ c₁ → c₁ ≤ #X → 1 ≤ c₂ → c₂ ≤ #Y → 10 ^ 18 / α ^ 4 * max (#X : ℝ) #Y ≤ c₁ * c₂ →
       ∃ X' ⊆ X, ∃ Y' ⊆ Y, #X' = c₁ ∧ #Y' = c₂ ∧ #X + #Y - 1 ≤ #(X' + Y') := by
-  obtain ⟨γ, hγ, hZ⟩ := exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_Ico
-  refine ⟨γ, hγ, ?_⟩
-  intro α hα
-  obtain ⟨c, hc⟩ := hZ α hα
-  refine ⟨c, ?_⟩
   intro p hp x y m n X Y c₁ c₂ hX hY hmn hαn hαm hXI hYJ hc₁ hc₁X hc₂ hc₂Y hcc
   have : NeZero p := ⟨hp.ne_zero⟩
   have hXc := card_image_of_injective X (liftFrom_injective x)
   have hYc := card_image_of_injective Y (liftFrom_injective y)
-  obtain ⟨X₁, hX₁, Y₁, hY₁, hX₁c, hY₁c, hsum⟩ := hc 0 0 m n (X.image (liftFrom x))
+  obtain ⟨X₁, hX₁, Y₁, hY₁, hX₁c, hY₁c, hsum⟩ :=
+    exists_subset_card_eq_card_add_card_sub_one_le_card_add_of_subset_Ico hα hα₁ 0 0 m n
+    (X.image (liftFrom x))
     (Y.image (liftFrom y)) c₁ c₂ (image_liftFrom_subset_Ico (by grind) hX)
     (image_liftFrom_subset_Ico (by grind) hY) hαn hαm
     (by rwa [card_Ico_sdiff_image_liftFrom x (by grind)])

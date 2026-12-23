@@ -12,7 +12,8 @@ the triangle removal lemma.
 
 All sets are finite, $p$ is a prime, and $\mathbb{Z}\_p$ is `ZMod p`. Theorem numbers are those of
 the paper. The $c$ that a theorem provides depends only on the parameters it names before it, not
-on $p$, the group or the sets.
+on $p$, the group or the sets. It is explicit in the Lean statements, where it is defined through
+Mathlib's `triangleRemovalBound`.
 
 **Theorem 1**
 (`LargeSumsetsFromMediumSizedSubsets.exists_subset_card_eq_card_add_card_sub_one_le_card_add`). Let
@@ -29,11 +30,11 @@ $\left\lvert B'\right\rvert = c_2$ and
 $$\left\lvert A' + B'\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
 **Theorem 2**
-(`LargeSumsetsFromMediumSizedSubsets.exists_forall_exists_subset_min_le_expect_card_add`). Let $K$
+(`LargeSumsetsFromMediumSizedSubsets.exists_subset_min_le_expect_card_add`). Let $K$
 be real and $\varepsilon > 0$. Then there is $c$ such that the following holds. Let $A$ and $B$ be
 nonempty subsets of an abelian group and let $c_1, c_2$ be integers with
 $1 \le c_1 \le \left\lvert A\right\rvert$ and $1 \le c_2 \le \left\lvert B\right\rvert$. If
-$c_1 c_2 \ge c \max(\left\lvert A\right\rvert, \left\lvert B\right\rvert)$, then there are nonempty
+$c_1 c_2 \ge c \max(\left\lvert A\right\rvert, \left\lvert B\right\rvert)$, then there are
 $A_0 \subseteq A$ and $B_0 \subseteq B$ with
 $\left\lvert A_0\right\rvert \ge (1 - \varepsilon) \left\lvert A\right\rvert$,
 $\left\lvert B_0\right\rvert \ge (1 - \varepsilon) \left\lvert B\right\rvert$ and
@@ -58,6 +59,7 @@ names with a prime, by the library theorems.
 | `MediumSizedSubsets/Sampling.lean` | The expected size of $A' + B'$ as a sum over $A_0 + B_0$ of the probability that a sum is hit |
 | `MediumSizedSubsets/Potential.lean` | The minimization of a capped sumset size with a deletion penalty |
 | `MediumSizedSubsets/PopularSums.lean` | The popular sums of a minimizing pair |
+| `MediumSizedSubsets/Constant.lean` | The constant of Theorem 2 |
 | `AddCommGroup.lean` | Theorem 2 |
 | `SubsetSampling.lean` | Uniformly random subsets compared with independent random points |
 | `CauchyDavenportStability.lean` | Theorem 6: sets of $\mathbb{Z}\_p$ whose sampled sumsets are small |
@@ -75,7 +77,7 @@ names with a prime, by the library theorems.
 | `CauchyDavenportBound/FarParts.lean` | The far parts of the proof of Theorem 1 |
 | `CauchyDavenportBound/NearIntervals.lean` | Theorem 1 for sets close to intervals |
 | `CauchyDavenportBound/Stability.lean` | The stability step of the proof of Theorem 1 |
-| `ZMod.lean` | Theorem 1 |
+| `ZMod.lean` | Theorem 1 and its constant |
 
 [formalization.yaml](formalization.yaml) records the sources, the differences from them, the scope,
 and the use of AI coding agents.
@@ -98,10 +100,11 @@ statements, with the expected `sorry` warnings.
 
 ## Verification
 
-`Challenge.lean` imports only Mathlib and defines nothing. It writes the expected size of Theorem 2
+`Challenge.lean` imports only Mathlib. It repeats the library definitions of
+`MediumSizedSubsets.c` and `CauchyDavenportBound.c`, writes the expected size of Theorem 2
 as a `Finset.expect` over the pairs of maps `Fin c₁ → A₀` and `Fin c₂ → B₀`, and states Theorems 1
 and 2 as `exists_subset_card_eq_card_add_card_sub_one_le_card_add'` and
-`exists_forall_exists_subset_min_le_expect_card_add'`, both with `sorry`. `comparator.json` names
+`exists_subset_min_le_expect_card_add'`, both with `sorry`. `comparator.json` names
 these two theorems, no definition holes, `LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge` and
 `LargeSumsetsFromMediumSizedSubsetsPalomar.Solution` as the modules to compare, and `propext`,
 `Classical.choice` and `Quot.sound` as the permitted axioms. The two modules sit in

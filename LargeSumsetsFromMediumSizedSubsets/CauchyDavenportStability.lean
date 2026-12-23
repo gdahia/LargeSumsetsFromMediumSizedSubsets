@@ -8,7 +8,8 @@ module
 public import LargeSumsetsFromMediumSizedSubsets.ArithmeticProgression.Basic
 public import Mathlib.Algebra.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
-import LargeSumsetsFromSmallSubsets.NearCauchyDavenport
+public import LargeSumsetsFromSmallSubsets.NearCauchyDavenport
+public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Constant
 import LargeSumsetsFromMediumSizedSubsets.AddCommGroup
 import LargeSumsetsFromMediumSizedSubsets.SubsetSampling
 import Mathlib.Tactic.NormNum.GCD
@@ -36,22 +37,25 @@ public section
 
 open Finset
 open scoped BigOperators Pointwise symmDiff
+open LargeSumsetsFromSmallSubsets.NearCauchyDavenport (ε₀ ε₀_pos ε₀_le_one_div ε₀_le_div_right)
 
 namespace LargeSumsetsFromMediumSizedSubsets
 
+open MediumSizedSubsets (c one_le_c)
+
 /-- **Theorem 4** of Bollobás, Leader and Tiba, a stability form of the Cauchy–Davenport theorem.
-For `β, γ > 0` there is `ε > 0` such that if `A, B ⊆ ZMod p` have at least two elements,
-`#A + #B ≤ (1 - β) * p` and `#(A + B) ≤ #A + #B - 1 + ε * min #A #B`, then `A` and `B` are contained
-in arithmetic progressions `P` and `Q` with the same common difference such that `P \ A` and `Q \ B`
+Let `β, γ > 0`. If `A, B ⊆ ZMod p` have at least two elements,
+`#A + #B ≤ (1 - β) * p` and `#(A + B) ≤ #A + #B - 1 + ε₀ β γ * min #A #B`, then `A` and `B` are
+contained in arithmetic progressions `P` and `Q` with the same common difference such that `P \ A`
+and `Q \ B`
 have at most `γ * min #A #B` elements. This is Corollary 24 of *Large sumsets from small subsets*,
 `LargeSumsetsFromSmallSubsets.NearCauchyDavenport.exists_subset_arithProg_of_card_add_le`. -/
 lemma exists_subset_arithProg_card_sdiff_le_of_card_add_le {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
-    ∃ ε > (0 : ℝ), ∀ p : ℕ, p.Prime → ∀ A B : Finset (ZMod p), 2 ≤ #A → 2 ≤ #B →
-      #A + #B ≤ (1 - β) * p → #(A + B) ≤ #A + #B - 1 + ε * min (#A : ℝ) #B →
+    ∀ p : ℕ, p.Prime → ∀ A B : Finset (ZMod p), 2 ≤ #A → 2 ≤ #B →
+      #A + #B ≤ (1 - β) * p → #(A + B) ≤ #A + #B - 1 + ε₀ β γ * min (#A : ℝ) #B →
       ∃ a b d : ZMod p, ∃ m n : ℕ, A ⊆ arithProg a d m ∧ B ⊆ arithProg b d n ∧
         #(arithProg a d m \ A) ≤ γ * min (#A : ℝ) #B ∧
         #(arithProg b d n \ B) ≤ γ * min (#A : ℝ) #B := by
-  refine ⟨_, LargeSumsetsFromSmallSubsets.NearCauchyDavenport.ε₀_pos hβ hγ, ?_⟩
   intro p hp A B hA hB hAB h
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨a, b, d, m, n, -, hA', hB', hPA, hQB⟩ :=
@@ -73,18 +77,20 @@ private lemma le_one_of_mul_le_of_le_inv_mul {x y : ℝ} (hα : 0 < α) (hy : 0 
   nlinarith [(le_inv_mul_iff₀ hα).1 (h₁.trans h₂),
     mul_lt_mul_of_pos_left (mul_lt_mul_of_pos_right h hy) hα]
 
-/-- If `c₁ * c₂ ≥ 16 * (max K 0 + 1) * M` with `M > 0` and `c₁, c₂ ≥ 2`, then the halves `c₁ / 2`
-and `c₂ / 2` have product larger than `K * M`. -/
-private lemma mul_lt_half_mul_half {K M : ℝ} {c₁ c₂ : ℕ} (hM : 0 < M) (h₁ : 2 ≤ c₁) (h₂ : 2 ≤ c₂)
-    (h : 16 * (max K 0 + 1) * M ≤ c₁ * c₂) : K * M < (c₁ / 2 : ℕ) * (c₂ / 2 : ℕ) := by
+/-- If `16 * K * M ≤ c₁ * c₂` with `c₁, c₂ ≥ 2`, then the halves `c₁ / 2` and
+`c₂ / 2` have product at least `K * M`. -/
+private lemma mul_le_half_mul_half {K M : ℝ} {c₁ c₂ : ℕ} (h₁ : 2 ≤ c₁)
+    (h₂ : 2 ≤ c₂) (h : 16 * K * M ≤ c₁ * c₂) : K * M ≤ (c₁ / 2 : ℕ) * (c₂ / 2 : ℕ) := by
   have hc : (c₁ * c₂ : ℝ) ≤ 4 * (c₁ / 2 : ℕ) * (4 * (c₂ / 2 : ℕ)) := by
     exact_mod_cast Nat.mul_le_mul (by grind) (by grind)
-  nlinarith [mul_le_mul_of_nonneg_right (le_max_left K 0) hM.le]
+  linarith
 
-/-- If `c₁ * c₂ ≥ 16 * (max K 0 + 1) * M` with `1 ≤ c₂ ≤ M`, then `c₁ ≥ 2`. -/
-private lemma two_le_of_mul_le {K M : ℝ} {c₁ c₂ : ℕ} (hc₂ : 1 ≤ c₂) (hc₂M : c₂ ≤ M)
-    (h : 16 * (max K 0 + 1) * M ≤ c₁ * c₂) : 2 ≤ c₁ := by
-  exact_mod_cast (by nlinarith [le_max_right K 0, (Nat.one_le_cast (α := ℝ)).2 hc₂] : (2 : ℝ) ≤ c₁)
+/-- If `16 * K * M ≤ c₁ * c₂` with `1 ≤ K` and `1 ≤ c₂ ≤ M`, then `c₁ ≥ 2`. -/
+private lemma two_le_of_mul_le {K M : ℝ} {c₁ c₂ : ℕ} (hK : 1 ≤ K) (hc₂ : 1 ≤ c₂) (hc₂M : c₂ ≤ M)
+    (h : 16 * K * M ≤ c₁ * c₂) : 2 ≤ c₁ := by
+  have hc₂' : (1 : ℝ) ≤ c₂ := by exact_mod_cast hc₂
+  exact_mod_cast (by nlinarith [mul_le_mul_of_nonneg_right hK (by linarith : 0 ≤ M)] :
+    (2 : ℝ) ≤ c₁)
 
 /-- If `k > (1 - μ) * n` with `μ ≤ 1 / 2`, then `k` is at least `m` for every `m ≤ n / 2`. -/
 private lemma le_card_of_lt {n k m : ℕ} (hμ : μ ≤ 1 / 2) (hm : 2 * m ≤ n)
@@ -211,18 +217,19 @@ variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 private lemma exists_subset_min_lt_expect_card_add_half {σ μ : ℝ} (hμ : 0 < μ)
     {A B : Finset G} (hA : A.Nonempty) (hB : B.Nonempty) {c₁ c₂ : ℕ} (hc₁ : 1 ≤ c₁) (hc₁A : c₁ ≤ #A)
     (hc₂ : 1 ≤ c₂) (hc₂B : c₂ ≤ #B)
-    (hc : 16 * (max (MediumSizedSubsets.c σ μ) 0 + 1) * max (#A : ℝ) #B ≤ c₁ * c₂) :
+    (hc : 16 * c σ μ * max (#A : ℝ) #B ≤ c₁ * c₂) :
     ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - μ) * #A < #A' ∧ (1 - μ) * #B < #B' ∧
       min (min ((1 - μ) * #(A' + B')) (σ * #A')) (σ * #B') <
         𝔼 f : Fin (c₁ / 2) → A', 𝔼 g : Fin (c₂ / 2) → B',
           (#(univ.image (fun i ↦ (f i : G)) + univ.image (fun i ↦ (g i : G))) : ℝ) := by
-  have h₁ := two_le_of_mul_le hc₂ (le_max_of_le_right (by exact_mod_cast hc₂B)) hc
-  have h₂ := two_le_of_mul_le hc₁ (le_max_of_le_left (by exact_mod_cast hc₁A))
+  have hC : (1 : ℝ) ≤ c σ μ := by exact_mod_cast one_le_c σ hμ
+  have h₁ := two_le_of_mul_le hC hc₂ (le_max_of_le_right (by exact_mod_cast hc₂B)) hc
+  have h₂ := two_le_of_mul_le hC hc₁ (le_max_of_le_left (by exact_mod_cast hc₁A))
     (hc.trans_eq (mul_comm _ _))
   obtain ⟨A', hA'A, B', hB'B, -, -, hA', hB', hmin⟩ :=
     exists_subset_min_lt_expect_card_add hμ hA hB (c₁ := c₁ / 2) (c₂ := c₂ / 2) (by grind)
       ((Nat.div_le_self _ _).trans hc₁A) (by grind) ((Nat.div_le_self _ _).trans hc₂B)
-      (mul_lt_half_mul_half (lt_max_of_lt_left (by exact_mod_cast hA.card_pos)) h₁ h₂ hc)
+      (mul_le_half_mul_half h₁ h₂ hc)
   rw [← univ_product_univ, expect_product] at hmin
   exact ⟨A', hA'A, B', hB'B, hA', hB', hmin⟩
 
@@ -248,7 +255,7 @@ private lemma exists_subset_card_add_le_of_expect_card_add_le {α δ ε ε₁ : 
     (hα1 : α ≤ 1) (hδ : 0 < δ) (hδε₁ : δ ≤ ε₁ / 100) (hδ1 : δ ≤ 1 / 100) (hεε₁ : ε ≤ ε₁ / 8)
     (hε1 : ε ≤ 1) {A B : Finset G} (hA : A.Nonempty) (hB : B.Nonempty) {c₁ c₂ : ℕ} (hc₁ : 1 ≤ c₁)
     (hc₁A : c₁ ≤ #A) (hc₂ : 1 ≤ c₂) (hc₂B : c₂ ≤ #B)
-    (hc : 16 * (max (MediumSizedSubsets.c (4 / α) (α * δ)) 0 + 1) * max (#A : ℝ) #B ≤ c₁ * c₂)
+    (hc : 16 * c (4 / α) (α * δ) * max (#A : ℝ) #B ≤ c₁ * c₂)
     (hαA : α * #B ≤ #A) (hαB : α * #A ≤ #B)
     (hE : 𝔼 A' ∈ powersetCard c₁ A, 𝔼 B' ∈ powersetCard c₂ B, (#(A' + B') : ℝ) ≤
       #A + #B - 1 + ε * min (#A : ℝ) #B) :
@@ -283,38 +290,42 @@ private lemma exists_arithProg_card_symmDiff_le_of_subset {α δ γ : ℝ} (hα 
     card_symmDiff_le_mul_min hα.le hδ.le hδγ hA'A hAP hA' hPA hM (le_min (by nlinarith) hαB),
     card_symmDiff_le_mul_min hα.le hδ.le hδγ hB'B hBQ hB' hQB hM (le_min hαA (by nlinarith))⟩
 
-/-- **Theorem 6** of Bollobás, Leader and Tiba. For `β, γ > 0` there is `ε > 0` such that for
-`α > 0` there is `c` with the following property. Let `A, B ⊆ ZMod p` have at least two elements,
+/-- **Theorem 6** of Bollobás, Leader and Tiba. Let `α, β, γ > 0`, let `ε = ε₀ β (γ / 2) / 8` and
+`C = 16 * c (4 / α) (α * ε₀ β (γ / 2) / 100)`. Let `A, B ⊆ ZMod p` have at least two elements,
 `α * #B ≤ #A ≤ α⁻¹ * #B` and `#A + #B ≤ (1 - β) * p`, and let `1 ≤ c₁ ≤ #A` and `1 ≤ c₂ ≤ #B`
-satisfy `c₁ * c₂ ≥ c * max #A #B`. If the sumset of uniform `c₁`- and `c₂`-subsets of `A` and `B`
+satisfy `c₁ * c₂ ≥ C * max #A #B`. If the sumset of uniform `c₁`- and `c₂`-subsets of `A` and `B`
 has expected size at most `#A + #B - 1 + ε * min #A #B`, then `A` and `B` are within `γ * min #A #B`
 of arithmetic progressions with the same nonzero common difference. -/
-lemma exists_arithProg_card_symmDiff_le_of_expect_card_add_le {β γ : ℝ} (hβ : 0 < β)
-    (hγ : 0 < γ) :
-    ∃ ε > (0 : ℝ), ∀ α > (0 : ℝ), ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (A B : Finset (ZMod p)) (c₁ c₂ : ℕ),
-      1 ≤ c₁ → c₁ ≤ #A → 1 ≤ c₂ → c₂ ≤ #B → c * max (#A : ℝ) #B ≤ c₁ * c₂ → 2 ≤ #A → 2 ≤ #B →
+lemma exists_arithProg_card_symmDiff_le_of_expect_card_add_le {α β γ : ℝ} (hα : 0 < α)
+    (hβ : 0 < β) (hγ : 0 < γ) :
+    ∀ p : ℕ, p.Prime → ∀ (A B : Finset (ZMod p)) (c₁ c₂ : ℕ),
+      1 ≤ c₁ → c₁ ≤ #A → 1 ≤ c₂ → c₂ ≤ #B →
+      16 * c (4 / α) (α * (ε₀ β (γ / 2) / 100)) * max (#A : ℝ) #B ≤ c₁ * c₂ → 2 ≤ #A → 2 ≤ #B →
       α * #B ≤ #A → #A ≤ α⁻¹ * #B → #A + #B ≤ (1 - β) * p →
       𝔼 A' ∈ powersetCard c₁ A, 𝔼 B' ∈ powersetCard c₂ B, (#(A' + B') : ℝ) ≤
-        #A + #B - 1 + ε * min (#A : ℝ) #B →
+        #A + #B - 1 + ε₀ β (γ / 2) / 8 * min (#A : ℝ) #B →
       ∃ a b d : ZMod p, d ≠ 0 ∧ ∃ m n : ℕ,
         #(A ∆ arithProg a d m) ≤ γ * min (#A : ℝ) #B ∧
         #(B ∆ arithProg b d n) ≤ γ * min (#A : ℝ) #B := by
-  obtain ⟨ε₁, hε₁, hCD⟩ := exists_subset_arithProg_card_sdiff_le_of_card_add_le hβ (half_pos hγ)
-  obtain ⟨δ, hδ, hδε₁, hδγ, hδ1⟩ : ∃ δ > 0, δ ≤ ε₁ / 100 ∧ δ ≤ γ / 2 ∧ δ ≤ 1 / 100 :=
-    ⟨min (min ε₁ γ) 1 / 100, by positivity, by grind, by grind, by grind⟩
-  refine ⟨min ε₁ 1 / 8, by positivity, ?_⟩
-  intro α hα
-  refine ⟨16 * (max (MediumSizedSubsets.c (4 / α) (α * δ)) 0 + 1), ?_⟩
+  have hCD := exists_subset_arithProg_card_sdiff_le_of_card_add_le hβ (half_pos hγ)
+  have hε₁ := ε₀_pos hβ (half_pos hγ)
+  have hε₁1 := ε₀_le_one_div β (γ / 2)
+  have hε₁γ := ε₀_le_div_right β (γ / 2)
+  generalize ε₀ β (γ / 2) = ε₁ at hCD hε₁ hε₁1 hε₁γ ⊢
+  obtain ⟨δ, rfl⟩ : ∃ δ, ε₁ = 100 * δ := ⟨ε₁ / 100, by ring⟩
+  rw [(by ring : 100 * δ / 100 = δ)]
   intro p hp A B c₁ c₂ hc₁ hc₁A hc₂ hc₂B hc hA hB hαA hAα hβp hE
   have hα1 := le_one_of_mul_le_of_le_inv_mul hα (Nat.cast_pos.2 (by grind)) hαA hAα
   have hαB := (le_inv_mul_iff₀ hα).1 hAα
   obtain ⟨A', hA'A, B', hB'B, hA', hB', hsum⟩ :=
-    exists_subset_card_add_le_of_expect_card_add_le hα hα1 hδ hδε₁ hδ1
-      (by linarith [min_le_left ε₁ 1]) (by linarith [min_le_right ε₁ 1]) (card_pos.1 (by grind))
+    exists_subset_card_add_le_of_expect_card_add_le (δ := δ) (ε₁ := 100 * δ) hα hα1
+      (by linarith) (by linarith) (by linarith) (by linarith) (by linarith) (card_pos.1 (by grind))
       (card_pos.1 (by grind)) hc₁ hc₁A hc₂ hc₂B hc hαA hαB hE
+  have hδ : 0 < δ := by linarith
   obtain ⟨hA'₂, hB'₂⟩ : 2 ≤ #A' ∧ 2 ≤ #B' :=
     ⟨two_le_of_lt (by nlinarith) hA hA', two_le_of_lt (by nlinarith) hB hB'⟩
-  exact exists_arithProg_card_symmDiff_le_of_subset hα hα1 hδ hδγ hA'A hB'B hA' hB' hαA hαB hA'₂
+  exact exists_arithProg_card_symmDiff_le_of_subset hα hα1 hδ (by linarith) hA'A hB'B hA' hB' hαA
+    hαB hA'₂
     (hCD p hp A' B' hA'₂ hB'₂ (hβp.trans' (by gcongr)) hsum)
 
 end LargeSumsetsFromMediumSizedSubsets

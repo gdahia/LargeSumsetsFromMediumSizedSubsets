@@ -10,6 +10,8 @@ public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import LargeSumsetsFromMediumSizedSubsets.CauchyDavenportBound.EndParts
 import LargeSumsetsFromMediumSizedSubsets.CauchyDavenportBound.FarParts
 import LargeSumsetsFromMediumSizedSubsets.CauchyDavenportBound.MiddleParts
+public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Constant
+import LargeSumsetsFromSmallSubsets.NearCauchyDavenport
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -35,6 +37,9 @@ open Finset
 open scoped Pointwise symmDiff
 
 namespace LargeSumsetsFromMediumSizedSubsets
+
+open MediumSizedSubsets (c c_le_c pow_le_c_four_div)
+open LargeSumsetsFromSmallSubsets.NearCauchyDavenport (ε₀)
 
 variable {G : Type*} [DecidableEq G] [Add G]
 
@@ -65,34 +70,58 @@ private lemma mul_card_le_min_card {α : ℝ} (hα : 0 < α) (hα₁ : α ≤ 1)
   ⟨le_min (mul_le_of_le_one_left (Nat.cast_nonneg _) hα₁) ((le_inv_mul_iff₀ hα).1 hBA),
     le_min hAB (mul_le_of_le_one_left (Nat.cast_nonneg _) hα₁)⟩
 
-/-- **Theorem 1** of Bollobás, Leader and Tiba for sets near intervals. For `0 < α ≤ 1` and
-`0 < β ≤ 1 / 1024` there are `γ > 0` and `K` with the following property. Let `A` and `B` be within
-`γ * min #A #B` of intervals of `ZMod p`, with `α * #B ≤ #A ≤ α⁻¹ * #B` and
+/-- **Theorem 1** of Bollobás, Leader and Tiba for sets near intervals. Let `0 < α ≤ 1`,
+`0 < β ≤ 1 / 1024` and `K = 16 * c (4 / α) (α * β / 10 ^ 11)`. Let `A` and `B` be within
+`β / 2 ^ 20 * min #A #B` of intervals of `ZMod p`, with `α * #B ≤ #A ≤ α⁻¹ * #B` and
 `#A + #B ≤ (1 - β) * p`, and let `c₁ ≤ #A` and `c₂ ≤ #B` satisfy `K ≤ c₁`, `K ≤ c₂` and
 `K * max #A #B ≤ c₁ * c₂`. Then some subsets of `A` and `B` with at most
 `(3 + 2 * ⌈192 / (α * β)⌉₊) * c₁` and `(3 + 2 * ⌈192 / (α * β)⌉₊) * c₂` elements have
 `#A + #B - 1` sums. -/
 lemma exists_card_add_card_sub_one_le_card_add_of_near_intervals {α β : ℝ} (hα : 0 < α)
     (hα₁ : α ≤ 1) (hβ : 0 < β) (hβ₁ : β ≤ 1 / 1024) :
-    ∃ γ > (0 : ℝ), ∃ K : ℝ, ∀ p : ℕ, p.Prime → ∀ A B : Finset (ZMod p), A.Nonempty →
+    ∀ p : ℕ, p.Prime → ∀ A B : Finset (ZMod p), A.Nonempty →
       B.Nonempty → α * #B ≤ #A → #A ≤ α⁻¹ * #B → #A + #B ≤ (1 - β) * p →
-      ∀ (x y : ZMod p) (m n : ℕ), #(A ∆ arithProg x 1 m) ≤ γ * min (#A : ℝ) #B →
-      #(B ∆ arithProg y 1 n) ≤ γ * min (#A : ℝ) #B →
-      ∀ c₁ c₂ : ℕ, c₁ ≤ #A → c₂ ≤ #B → K ≤ c₁ → K ≤ c₂ → K * max (#A : ℝ) #B ≤ c₁ * c₂ →
+      ∀ (x y : ZMod p) (m n : ℕ), #(A ∆ arithProg x 1 m) ≤ β / 2 ^ 20 * min (#A : ℝ) #B →
+      #(B ∆ arithProg y 1 n) ≤ β / 2 ^ 20 * min (#A : ℝ) #B →
+      ∀ c₁ c₂ : ℕ, c₁ ≤ #A → c₂ ≤ #B → 16 * c (4 / α) (α * β / 10 ^ 11) ≤ (c₁ : ℝ) →
+      16 * c (4 / α) (α * β / 10 ^ 11) ≤ (c₂ : ℝ) →
+      16 * c (4 / α) (α * β / 10 ^ 11) * max (#A : ℝ) #B ≤ c₁ * c₂ →
       ∃ A' ⊆ A, ∃ B' ⊆ B, #A' ≤ (3 + 2 * ⌈192 / (α * β)⌉₊) * c₁ ∧
         #B' ≤ (3 + 2 * ⌈192 / (α * β)⌉₊) * c₂ ∧ #A + #B - 1 ≤ #(A' + B') := by
-  obtain ⟨γ₈, hγ₈, h₈⟩ := exists_card_inter_add_card_inter_sub_one_le_card_add
-  obtain ⟨c₈, hc₈⟩ := h₈ α hα hα₁
-  obtain ⟨cₑ, hcₑ⟩ := exists_card_eq_disjoint_of_interval_ends hβ
-  obtain ⟨γ, hγ, hγβ, hγγ₈⟩ : ∃ γ > (0 : ℝ), 2 ^ 20 * γ ≤ β ∧ 400 * γ ≤ γ₈ :=
-    ⟨min (β / 2 ^ 20) (γ₈ / 400), by positivity,
-      (le_div_iff₀' (by positivity)).1 (min_le_left _ _),
-      (le_div_iff₀' (by positivity)).1 (min_le_right _ _)⟩
-  obtain ⟨K, hKₑ, hK₈, hK⟩ : ∃ K : ℝ, cₑ ≤ K ∧ c₈ ≤ K ∧ 6400 ≤ α * β * K :=
-    ⟨max (max cₑ c₈) (6400 / (α * β)), le_max_of_le_left (le_max_left _ _),
-      le_max_of_le_left (le_max_right _ _),
-      (div_le_iff₀' (by positivity)).1 (le_max_right _ _)⟩
-  refine ⟨γ, hγ, K, ?_⟩
+  have hc₈ := exists_card_inter_add_card_inter_sub_one_le_card_add α hα hα₁
+  have hcₑ := exists_card_eq_disjoint_of_interval_ends hβ
+  obtain ⟨γ, hγd⟩ : ∃ γ : ℝ, γ = β / 2 ^ 20 := ⟨_, rfl⟩
+  rw [← hγd]
+  have hγ : 0 < γ := by
+    rw [hγd]
+    positivity
+  have hγβ : 2 ^ 20 * γ ≤ β := by linarith
+  have hγγ₈ : 400 * γ ≤ 1 / 409600 := by linarith
+  obtain ⟨K, hKd⟩ : ∃ K : ℝ, K = 16 * c (4 / α) (α * β / 10 ^ 11) := ⟨_, rfl⟩
+  rw [← hKd]
+  have hαβ : 0 < α * β := mul_pos hα hβ
+  set x₀ := 10 ^ 11 / (α * β) with hx₀
+  have hx₀1 : 1 ≤ x₀ := (one_le_div hαβ).2 (by nlinarith)
+  have hx₀K : x₀ ^ 300 ≤ K := by
+    rw [hKd, hx₀]
+    have := pow_le_c_four_div hα hα₁ hβ (by linarith) (by norm_num : (2 : ℝ) ≤ 10 ^ 11)
+    exact this.trans (le_mul_of_one_le_left (Nat.cast_nonneg _) (by norm_num))
+  have hKₑ : 16 * c 4 (ε₀ β (1 / 256) / 100) ≤ K := by
+    have hε : ε₀ β (1 / 256) = β / 1000 := by
+      rw [LargeSumsetsFromSmallSubsets.NearCauchyDavenport.ε₀,
+        min_eq_left (by linarith : β / 1000 ≤ 1 / 256 / 63), min_eq_right (by linarith)]
+    rw [hKd, hε]
+    gcongr
+    exact c_le_c ((le_div_iff₀ hα).2 (by linarith)) (by positivity) (by nlinarith)
+  have hK₈ : 10 ^ 20 / α ^ 6 ≤ K := by
+    refine le_trans ?_ ((pow_le_pow_right₀ hx₀1 (by norm_num : 6 ≤ 300)).trans hx₀K)
+    rw [hx₀, div_pow]
+    gcongr
+    · norm_num
+    · exact mul_le_of_le_one_right hα.le (by linarith)
+  have hK : 6400 ≤ α * β * K := by
+    grw [← (le_self_pow₀ hx₀1 (by norm_num : 300 ≠ 0)).trans hx₀K, hx₀, mul_div_cancel₀ _ hαβ.ne']
+    norm_num
   intro p hp A B hA hB hAB hBA hABp x y m n hAx hBy c₁ c₂ hc₁A hc₂B hKc₁ hKc₂ hKc
   have : NeZero p := ⟨hp.ne_zero⟩
   have hμ : 0 ≤ min (#A : ℝ) #B := by positivity
@@ -104,7 +133,8 @@ lemma exists_card_add_card_sub_one_le_card_add_of_near_intervals {α β : ℝ} (
     c₁ c₂ hsum hABp h₁ h₃ hf₁ hf₃ (hKₑ.trans hKc₁) (hKₑ.trans hKc₂)
     ((mul_le_mul_of_nonneg_right hKₑ (by positivity)).trans hKc)
   obtain ⟨A₂, hA₂', B₂, hB₂', hA₂c, hB₂c, hAB₂⟩ := hc₈ p hp A B (s + a₁) (r + b₁) a₂ b₂ c₁ c₂
-    _ (min (#A : ℝ) #B) (by omega) (by linarith [mul_le_mul_of_nonneg_right hγγ₈ hμ])
+    _ (min (#A : ℝ) #B) (by omega)
+    (by linarith [mul_le_mul_of_nonneg_right hγγ₈ hμ])
     (by linarith [mul_le_mul_of_nonneg_right hγβ hμ, mul_le_mul_of_nonneg_right hβ₁ hμ])
     (min_le_left _ _)
     (min_le_right _ _) hαA hαB hA₂ hB₂ (hK₈.trans hKc₁) (hK₈.trans hKc₂) hc₁A hc₂B

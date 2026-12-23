@@ -44,9 +44,9 @@ value. Both, with the removal threshold in `delta`, come from the `AlmostAllBSG`
 
 ## Implementation notes
 
-The definitions of `D`, `rho`, `delta` and `alpha` are exposed, so that other projects can unfold
-them to compute explicit constants. The price `Lambda K ε` of deleting one element and the set
-`popularSums K ε X Y` of popular sums are private to this file.
+The definitions of `D`, `rho`, `delta` and `alpha` are exposed, so that `MediumSizedSubsets.c` can
+be compared with them, and other projects can unfold them. The price `Lambda K ε` of deleting one
+element and the set `popularSums K ε X Y` of popular sums are private to this file.
 -/
 
 public section

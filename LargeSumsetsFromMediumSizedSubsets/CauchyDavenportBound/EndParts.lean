@@ -9,6 +9,8 @@ public import LargeSumsetsFromMediumSizedSubsets.CauchyDavenportBound.IntervalEn
 public import Mathlib.Algebra.BigOperators.Expect
 import LargeSumsetsFromMediumSizedSubsets.CauchyDavenportBound.ConsecutiveIntervals
 import LargeSumsetsFromMediumSizedSubsets.CauchyDavenportStability
+public import LargeSumsetsFromSmallSubsets.NearCauchyDavenport
+public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Constant
 import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Tactic.Rify
 import Mathlib.Tactic.Lemma
@@ -34,8 +36,11 @@ public section
 
 open Finset
 open scoped BigOperators Pointwise symmDiff
+open LargeSumsetsFromSmallSubsets.NearCauchyDavenport (ε₀ ε₀_pos)
 
 namespace LargeSumsetsFromMediumSizedSubsets
+
+open MediumSizedSubsets (c one_le_c)
 
 section AddCommGroup
 
@@ -111,8 +116,9 @@ private lemma exists_arithProg_of_card_add_lt {β : ℝ} (hβ : 0 < β) (hp : p.
     (hlt : #(S + T) < #S + #T) :
     ∃ a b d : ZMod p, ∃ m n : ℕ, 128 * #(S ∆ arithProg a d m) ≤ #S ∧
       128 * #(T ∆ arithProg b d n) ≤ #T := by
-  obtain ⟨ε, hε, h₄⟩ :=
+  have h₄ :=
     exists_subset_arithProg_card_sdiff_le_of_card_add_le hβ (by norm_num : (0 : ℝ) < 1 / 128)
+  have hε := ε₀_pos hβ (by norm_num : (0 : ℝ) < 1 / 128)
   obtain ⟨a, b, d, m, n, hSP, hTQ, hPS, hQT⟩ := h₄ p hp S T hS (hST ▸ hS) hβp
     (le_add_of_le_of_nonneg (le_sub_iff_add_le.2 (mod_cast hlt)) (by positivity))
   refine ⟨a, b, d, m, n, ?_, ?_⟩
@@ -127,23 +133,28 @@ private lemma exists_arithProg_of_card_add_lt {β : ℝ} (hβ : 0 < β) (hp : p.
 most `c₁` and `c₂` elements have `#S + #T` sums, then Theorem 6 for the subsets with `min c₁ #S` and
 `min c₂ #T` elements places `S` and `T` within `#S / 128` of arithmetic progressions. -/
 private lemma exists_arithProg_of_forall_card_add_lt_of_lt {β : ℝ} (hβ : 0 < β) :
-    ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (S T : Finset (ZMod p)) (c₁ c₂ : ℕ) (M : ℝ), #S = #T → 2 ≤ #S →
-      #S ≤ M → #S + #T ≤ (1 - β) * p → c ≤ c₁ → c ≤ c₂ → c * M ≤ c₁ * c₂ →
+    ∀ p : ℕ, p.Prime → ∀ (S T : Finset (ZMod p)) (c₁ c₂ : ℕ) (M : ℝ), #S = #T → 2 ≤ #S →
+      #S ≤ M → #S + #T ≤ (1 - β) * p → 16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₁ : ℝ) →
+      16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₂ : ℝ) →
+      16 * c 4 (ε₀ β (1 / 256) / 100) * M ≤ c₁ * c₂ →
       (c₁ < #S ∨ c₂ < #S) → (∀ S' ⊆ S, ∀ T' ⊆ T, #S' ≤ c₁ → #T' ≤ c₂ → #(S' + T') < #S + #T) →
       ∃ a b d : ZMod p, ∃ m n : ℕ, 128 * #(S ∆ arithProg a d m) ≤ #S ∧
         128 * #(T ∆ arithProg b d n) ≤ #T := by
-  obtain ⟨ε, hε, h₆⟩ := exists_arithProg_card_symmDiff_le_of_expect_card_add_le hβ
+  have hc₆ := exists_arithProg_card_symmDiff_le_of_expect_card_add_le one_pos hβ
     (by norm_num : (0 : ℝ) < 1 / 128)
-  obtain ⟨c₆, hc₆⟩ := h₆ 1 one_pos
-  refine ⟨max c₆ 1, ?_⟩
+  rw [div_one, one_mul, (by norm_num : (1 : ℝ) / 128 / 2 = 1 / 256)] at hc₆
+  have hε := ε₀_pos hβ (by norm_num : (0 : ℝ) < 1 / 256)
+  have hC : (1 : ℝ) ≤ 16 * c 4 (ε₀ β (1 / 256) / 100) := by
+    have : (1 : ℝ) ≤ c 4 (ε₀ β (1 / 256) / 100) := by exact_mod_cast one_le_c 4 (by positivity)
+    linarith
   intro p hp S T c₁ c₂ M hST hS hSM hβp hcc₁ hcc₂ hcM hlt₁₂ hlt
   have hE := expect_card_add_le_of_forall_card_add_lt hlt
   push_cast at hE
   obtain ⟨a, b, d, -, m, n, hSP, hTQ⟩ := hc₆ p hp S T (min c₁ #S) (min c₂ #T)
-    (le_min (Nat.one_le_cast.1 ((le_max_right c₆ 1).trans hcc₁)) (by grind)) (min_le_right _ _)
-    (le_min (Nat.one_le_cast.1 ((le_max_right c₆ 1).trans hcc₂)) (by grind)) (min_le_right _ _)
-    (by simpa [← hST] using mul_le_min_mul_min (le_max_left c₆ 1)
-          (zero_le_one.trans (le_max_right c₆ 1)) hSM hcc₁ hcc₂ hcM hlt₁₂)
+    (le_min (Nat.one_le_cast.1 (hC.trans hcc₁)) (by grind)) (min_le_right _ _)
+    (le_min (Nat.one_le_cast.1 (hC.trans hcc₂)) (by grind)) (min_le_right _ _)
+    (by simpa [← hST] using mul_le_min_mul_min le_rfl
+          (zero_le_one.trans hC) hSM hcc₁ hcc₂ hcM hlt₁₂)
     hS (hST ▸ hS) (by simp [hST]) (by simp [hST]) hβp
     (le_add_of_le_of_nonneg hE (by positivity))
   rw [← hST, min_self] at hSP
@@ -159,31 +170,31 @@ private lemma exists_arithProg_of_forall_card_add_lt_of_lt {β : ℝ} (hβ : 0 <
 `#S ≤ min c₁ c₂` this is Theorem 4 for `S` and `T`, and otherwise Theorem 6 for their subsets with
 `min c₁ #S` and `min c₂ #T` elements. -/
 private lemma exists_arithProg_of_forall_card_add_lt {β : ℝ} (hβ : 0 < β) :
-    ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (S T : Finset (ZMod p)) (c₁ c₂ : ℕ) (M : ℝ), #S = #T → 2 ≤ #S →
-      #S ≤ M → #S + #T ≤ (1 - β) * p → c ≤ c₁ → c ≤ c₂ → c * M ≤ c₁ * c₂ →
+    ∀ p : ℕ, p.Prime → ∀ (S T : Finset (ZMod p)) (c₁ c₂ : ℕ) (M : ℝ), #S = #T → 2 ≤ #S →
+      #S ≤ M → #S + #T ≤ (1 - β) * p → 16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₁ : ℝ) →
+      16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₂ : ℝ) →
+      16 * c 4 (ε₀ β (1 / 256) / 100) * M ≤ c₁ * c₂ →
       (∀ S' ⊆ S, ∀ T' ⊆ T, #S' ≤ c₁ → #T' ≤ c₂ → #(S' + T') < #S + #T) →
       ∃ a b d : ZMod p, ∃ m n : ℕ, 128 * #(S ∆ arithProg a d m) ≤ #S ∧
         128 * #(T ∆ arithProg b d n) ≤ #T := by
-  obtain ⟨c, hc⟩ := exists_arithProg_of_forall_card_add_lt_of_lt hβ
-  refine ⟨c, ?_⟩
   intro p hp S T c₁ c₂ M hST hS hSM hβp hcc₁ hcc₂ hcM hlt
   by_cases hsmall : #S ≤ c₁ ∧ #S ≤ c₂
   · obtain ⟨hSc₁, hSc₂⟩ := hsmall
     exact exists_arithProg_of_card_add_lt hβ hp hST hS hβp
       (hlt S subset_rfl T subset_rfl hSc₁ (hST ▸ hSc₂))
-  · exact hc p hp S T c₁ c₂ M hST hS hSM hβp hcc₁ hcc₂ hcM (by grind) hlt
+  · exact exists_arithProg_of_forall_card_add_lt_of_lt hβ p hp S T c₁ c₂ M hST hS hSM hβp hcc₁ hcc₂
+      hcM (by grind) hlt
 
 /-- An end part. Let `S ⊆ A` and `T ⊆ B` with `#S = #T`, where one of `S` and `T` is far from
 arithmetic progressions or both are empty. Then some subsets of `S` and `T` with at most `c₁` and
 `c₂` elements have `#S + #T` sums. -/
 private lemma exists_card_add_le_card_add_of_isFar {β : ℝ} (hβ : 0 < β) :
-    ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (A B S T : Finset (ZMod p)) (c₁ c₂ : ℕ), S ⊆ A → T ⊆ B →
+    ∀ p : ℕ, p.Prime → ∀ (A B S T : Finset (ZMod p)) (c₁ c₂ : ℕ), S ⊆ A → T ⊆ B →
       #A + #B ≤ (1 - β) * p → #S = #T →
       (S = ∅ ∧ T = ∅ ∨ IsFarFromArithProg 64 S ∨ IsFarFromArithProg 64 T) →
-      c ≤ c₁ → c ≤ c₂ → c * max (#A : ℝ) #B ≤ c₁ * c₂ →
+      16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₁ : ℝ) → 16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₂ : ℝ) →
+      16 * c 4 (ε₀ β (1 / 256) / 100) * max (#A : ℝ) #B ≤ c₁ * c₂ →
       ∃ S' ⊆ S, ∃ T' ⊆ T, #S' ≤ c₁ ∧ #T' ≤ c₂ ∧ #S + #T ≤ #(S' + T') := by
-  obtain ⟨c, hc⟩ := exists_arithProg_of_forall_card_add_lt hβ
-  refine ⟨c, ?_⟩
   intro p hp A B S T c₁ c₂ hSA hTB hβp hST hfar hcc₁ hcc₂ hcM
   by_contra hne
   push Not at hne
@@ -192,7 +203,8 @@ private lemma exists_card_add_le_card_add_of_isFar {β : ℝ} (hβ : 0 < β) :
   · obtain ⟨z, rfl⟩ := card_eq_one.1 h1
     obtain ⟨w, rfl⟩ := card_eq_one.1 (hST ▸ h1)
     simp [not_isFarFromArithProg_singleton] at hfar
-  obtain ⟨a, b, d, m, n, hSP, hTQ⟩ := hc p hp S T c₁ c₂ _ hST h2
+  obtain ⟨a, b, d, m, n, hSP, hTQ⟩ := exists_arithProg_of_forall_card_add_lt hβ p hp S T c₁ c₂ _
+    hST h2
     (le_max_of_le_left (by exact_mod_cast card_le_card hSA)) (by grw [hSA, hTB]; exact hβp) hcc₁
     hcc₂ hcM hne
   rcases hfar with ⟨rfl, -⟩ | hfar | hfar
@@ -206,7 +218,7 @@ variable {p : ℕ}
 `2 * c₂` elements have a set `Z` of `#A₁ + #B₁ + #A₃ + #B₃` sums outside `I₂ + J₂`, where
 `A₁ = A ∩ I₁`, `B₁ = B ∩ J₁`, `A₃ = A ∩ I₃` and `B₃ = B ∩ J₃`. -/
 lemma exists_card_eq_disjoint_of_interval_ends {β : ℝ} (hβ : 0 < β) :
-    ∃ c : ℝ, ∀ p : ℕ, p.Prime → ∀ (A B : Finset (ZMod p)) (s r : ZMod p)
+    ∀ p : ℕ, p.Prime → ∀ (A B : Finset (ZMod p)) (s r : ZMod p)
       (a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ : ℕ),
       a₁ + a₂ + a₃ + (b₁ + b₂ + b₃) ≤ p → #A + #B ≤ (1 - β) * p →
       #(A ∩ arithProg s 1 a₁) = #(B ∩ arithProg r 1 b₁) →
@@ -218,14 +230,14 @@ lemma exists_card_eq_disjoint_of_interval_ends {β : ℝ} (hβ : 0 < β) :
           B ∩ arithProg (r + (b₁ + b₂ : ℕ)) 1 b₃ = ∅ ∨
         IsFarFromArithProg 64 (A ∩ arithProg (s + (a₁ + a₂ : ℕ)) 1 a₃) ∨
         IsFarFromArithProg 64 (B ∩ arithProg (r + (b₁ + b₂ : ℕ)) 1 b₃)) →
-      c ≤ c₁ → c ≤ c₂ → c * max (#A : ℝ) #B ≤ c₁ * c₂ →
+      16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₁ : ℝ) → 16 * c 4 (ε₀ β (1 / 256) / 100) ≤ (c₂ : ℝ) →
+      16 * c 4 (ε₀ β (1 / 256) / 100) * max (#A : ℝ) #B ≤ c₁ * c₂ →
       ∃ A' ⊆ A, ∃ B' ⊆ B, #A' ≤ 2 * c₁ ∧ #B' ≤ 2 * c₂ ∧ ∃ Z ⊆ A' + B',
         #Z = #(A ∩ arithProg s 1 a₁) + #(B ∩ arithProg r 1 b₁) +
           #(A ∩ arithProg (s + (a₁ + a₂ : ℕ)) 1 a₃) +
           #(B ∩ arithProg (r + (b₁ + b₂ : ℕ)) 1 b₃) ∧
         Disjoint Z (arithProg (s + a₁) 1 a₂ + arithProg (r + b₁) 1 b₂) := by
-  obtain ⟨c, hc⟩ := exists_card_add_le_card_add_of_isFar hβ
-  refine ⟨c, ?_⟩
+  have hc := exists_card_add_le_card_add_of_isFar hβ
   intro p hp A B s r a₁ a₂ a₃ b₁ b₂ b₃ c₁ c₂ hsum hβp h₁ h₃ hf₁ hf₃ hcc₁ hcc₂ hcM
   obtain ⟨A₁, hA₁, B₁, hB₁, hA₁c, hB₁c, hAB₁⟩ := hc p hp A B _ _ c₁ c₂ inter_subset_left
     inter_subset_left hβp h₁ hf₁ hcc₁ hcc₂ hcM

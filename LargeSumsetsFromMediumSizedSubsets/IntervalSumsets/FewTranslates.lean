@@ -14,6 +14,8 @@ import Mathlib.Combinatorics.Additive.CauchyDavenport
 import Mathlib.Tactic.Rify
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.Floor.Semiring
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Lemma
 import Mathlib.Tactic.TypeStar
 
@@ -40,8 +42,8 @@ intervals of integers by embedding a bounded window of `ℤ` into `ZMod q` for a
 
 ## Main statements
 
-* `exists_fewTranslatesInt`: there is `γ > 0` such that for every `α > 0` some `c` satisfies
-  `FewTranslatesInt γ α c`. The proof transfers the form of Theorem 31 proved in
+* `fewTranslatesInt`: for every `α > 0`, `FewTranslatesInt (1 / 1600) α c` holds with an explicit
+  `c`. The proof transfers the form of Theorem 31 proved in
   `LargeSumsetsFromSmallSubsets` to intervals of integers.
 -/
 
@@ -280,21 +282,14 @@ window `Ico (x - R) (x + m + R)`. -/
     ∀ A ⊆ Ico (x - R) (x + m + R), #(A ∆ Ico x (x + m)) ≤ γ * min (m : ℝ) n →
       ∃ F ⊆ B, #F ≤ c ∧ #A + #B - 1 ≤ (#(A + F) : ℝ)
 
-/-- `FewTranslatesInt` still holds for a smaller `γ`. -/
-lemma FewTranslatesInt.mono {γ γ' α : ℝ} {c : ℕ} (h : FewTranslatesInt γ α c) (hγ : γ' ≤ γ) :
-    FewTranslatesInt γ' α c := by
-  intro x y m n R B h₁ h₂ h₃ h₄ h₅ h₆ A hA₁ hA₂
-  exact h x y m n R B h₁ h₂ h₃ h₄ h₅ (by grw [h₆, hγ]) A hA₁ (by grw [hA₂, hγ])
-
-/-- Theorem 5 of Bollobás, Leader and Tiba in the form used for Theorem 8: there is `γ > 0` such
-that for every `α > 0` some `c` satisfies `FewTranslatesInt γ α c`. If `B` has at most `c` elements,
+/-- Theorem 5 of Bollobás, Leader and Tiba in the form used for Theorem 8: for every `α > 0`,
+`FewTranslatesInt (1 / 1600) α c` holds with `c` quadratic in `⌈64 / (min α 1 / 2)⌉`. If `B` has at
+most `c` elements,
 `F = B` works by the Cauchy-Davenport theorem in `ℤ`. Otherwise
 `exists_subset_card_le_card_add_card_sub_one_le_card_add_of_card_symmDiff_le` applies with `min α 1`
 in place of `α`. -/
-lemma exists_fewTranslatesInt : ∃ γ > (0 : ℝ), ∀ α > (0 : ℝ), ∃ c : ℕ, FewTranslatesInt γ α c := by
-  refine ⟨1 / 1600, by norm_num, ?_⟩
-  intro α hα
-  refine ⟨⌈64 / (min α 1 / 2)⌉₊ ^ 2 + 2 * ⌈64 / (min α 1 / 2)⌉₊ + 10, ?_⟩
+lemma fewTranslatesInt {α : ℝ} (hα : 0 < α) : FewTranslatesInt (1 / 1600) α
+    (⌈64 / (min α 1 / 2)⌉₊ ^ 2 + 2 * ⌈64 / (min α 1 / 2)⌉₊ + 10) := by
   intro x y m n R B hαn hαm hB hyB hyB' hJB A hA hAI
   by_cases hBc : #B ≤ ⌈64 / (min α 1 / 2)⌉₊ ^ 2 + 2 * ⌈64 / (min α 1 / 2)⌉₊ + 10
   · obtain ⟨hm, -, -, -⟩ := le_card_add_mul_min_of_card_symmDiff_le le_rfl hB hJB hAI

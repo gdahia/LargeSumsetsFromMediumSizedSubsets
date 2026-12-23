@@ -146,7 +146,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Nine instructions in turn. The first asked to assemble the repository with Theorem 2 and
+        Ten instructions in turn. The first asked to assemble the repository with Theorem 2 and
         the Palomar layout. The second asked to make the repository a formalization of the paper
         with the removal proof of Theorem 2, to formalize its other main results, to remove
         Theorem 1.1 of Fox, Luo, Pham and Zhou, and to follow the author's Palomar conventions.
@@ -159,8 +159,9 @@ automation:
         to update the repository to the latest stable Lean 4 toolchain and to make it adhere to
         those standards. The eighth asked to move the repository to the latest commit of
         LargeSumsetsFromSmallSubsets and to do here the work analogous to that repository's recent
-        commits. Finally, the ninth asked to replace the modules on the arithmetic removal lemma
-        and the cleanup lemma by the AlmostAllBSG library, as that repository had done.
+        commits. The ninth asked to replace the modules on the arithmetic removal lemma and the
+        cleanup lemma by the AlmostAllBSG library, as that repository had done. Finally, the
+        tenth asked to make the constants explicit, as in that repository.
   spend_usd: "not tracked"
   notes: >-
     The first proofs of Theorem 2, the arithmetic removal lemma and the cleanup theorem were
@@ -181,7 +182,9 @@ automation:
     with non-strict inequalities, kept the strict form with an explicit constant as a lemma of
     the library, and made the description and the list of divergences here follow those of that
     repository. Finally, it replaced the local modules on the arithmetic removal lemma and the
-    cleanup lemma by a dependency on the AlmostAllBSG library. Every proof is checked by Lean.
+    cleanup lemma by a dependency on the AlmostAllBSG library, and replaced every existentially
+    quantified constant and threshold of the library by an explicit one. Every proof is checked
+    by Lean.
 
 fidelity:
   divergences: >-
@@ -193,11 +196,10 @@ fidelity:
     without Theorem 3 of the paper (Shao), by a minimization argument, a variant of it that
     assumes that the full sumset is small, and the triangle removal lemma.
 
-    Statements. In Theorem 2, the sets A* and B* of the paper are A₀ and B₀, which are also
-    nonempty. The random points are the values of uniformly random functions Fin c₁ → A₀ and
-    Fin c₂ → B₀, and the expectation is the average over all pairs of such functions. In the
-    library, an explicit constant of tower type, MediumSizedSubsets.c K ε, gives strict
-    inequalities.
+    Statements. In Theorem 2, the sets A* and B* of the paper are A₀ and B₀. The random
+    points are the values of uniformly random functions Fin c₁ → A₀ and Fin c₂ → B₀, and the
+    expectation is the average over all pairs of such functions. In Theorems 1 and 2 the constants are explicit and of tower type, CauchyDavenportBound.c α β
+    and MediumSizedSubsets.c K ε, both defined through Mathlib's triangleRemovalBound.
 
 review:
   status: "unchecked"
@@ -215,13 +217,12 @@ alignment:
         Library form: exists_subset_card_eq_card_add_card_sub_one_le_card_add in
         LargeSumsetsFromMediumSizedSubsets.ZMod.
     - source: "Theorem 2"
-      lean: "LargeSumsetsFromMediumSizedSubsets.exists_forall_exists_subset_min_le_expect_card_add'"
+      lean: "LargeSumsetsFromMediumSizedSubsets.exists_subset_min_le_expect_card_add'"
       module: "LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge"
       status: "proved"
       note: >-
-        Library form: exists_forall_exists_subset_min_le_expect_card_add in
-        LargeSumsetsFromMediumSizedSubsets.AddCommGroup. With the explicit constant
-        MediumSizedSubsets.c K ε and strict inequalities:
+        Library form: exists_subset_min_le_expect_card_add in
+        LargeSumsetsFromMediumSizedSubsets.AddCommGroup. With strict inequalities:
         exists_subset_min_lt_expect_card_add in the same module.
 
 acknowledgements: "Lean 4 and Mathlib; the Palomar registry template."
