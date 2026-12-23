@@ -51,7 +51,7 @@ lemma exists_subset_arithProg_card_sdiff_le_of_card_add_le {β γ : ℝ} (hβ : 
       ∃ a b d : ZMod p, ∃ m n : ℕ, A ⊆ arithProg a d m ∧ B ⊆ arithProg b d n ∧
         #(arithProg a d m \ A) ≤ γ * min (#A : ℝ) #B ∧
         #(arithProg b d n \ B) ≤ γ * min (#A : ℝ) #B := by
-  refine ⟨_, LargeSumsetsFromSmallSubsets.NearCauchyDavenport.epsilon_pos hβ hγ, ?_⟩
+  refine ⟨_, LargeSumsetsFromSmallSubsets.NearCauchyDavenport.ε₀_pos hβ hγ, ?_⟩
   intro p hp A B hA hB hAB h
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨a, b, d, m, n, -, hA', hB', hPA, hQB⟩ :=
@@ -208,7 +208,7 @@ end Finset
 variable {G : Type*} [AddCommGroup G] [DecidableEq G]
 
 /-- Theorem 2 applied to the halves `c₁ / 2` and `c₂ / 2` of the sample sizes. -/
-private lemma exists_subset_min_lt_expect_card_add_half {σ μ : ℝ} (hσ : 0 < σ) (hμ : 0 < μ)
+private lemma exists_subset_min_lt_expect_card_add_half {σ μ : ℝ} (hμ : 0 < μ)
     {A B : Finset G} (hA : A.Nonempty) (hB : B.Nonempty) {c₁ c₂ : ℕ} (hc₁ : 1 ≤ c₁) (hc₁A : c₁ ≤ #A)
     (hc₂ : 1 ≤ c₂) (hc₂B : c₂ ≤ #B)
     (hc : 16 * (max (MediumSizedSubsets.c σ μ) 0 + 1) * max (#A : ℝ) #B ≤ c₁ * c₂) :
@@ -220,7 +220,7 @@ private lemma exists_subset_min_lt_expect_card_add_half {σ μ : ℝ} (hσ : 0 <
   have h₂ := two_le_of_mul_le hc₁ (le_max_of_le_left (by exact_mod_cast hc₁A))
     (hc.trans_eq (mul_comm _ _))
   obtain ⟨A', hA'A, B', hB'B, -, -, hA', hB', hmin⟩ :=
-    exists_subset_min_lt_expect_card_add hσ hμ hA hB (c₁ := c₁ / 2) (c₂ := c₂ / 2) (by grind)
+    exists_subset_min_lt_expect_card_add hμ hA hB (c₁ := c₁ / 2) (c₂ := c₂ / 2) (by grind)
       ((Nat.div_le_self _ _).trans hc₁A) (by grind) ((Nat.div_le_self _ _).trans hc₂B)
       (mul_lt_half_mul_half (lt_max_of_lt_left (by exact_mod_cast hA.card_pos)) h₁ h₂ hc)
   rw [← univ_product_univ, expect_product] at hmin
@@ -255,7 +255,7 @@ private lemma exists_subset_card_add_le_of_expect_card_add_le {α δ ε ε₁ : 
     ∃ A' ⊆ A, ∃ B' ⊆ B, (1 - α * δ) * #A < #A' ∧ (1 - α * δ) * #B < #B' ∧
       #(A' + B') ≤ #A' + #B' - 1 + ε₁ * min (#A' : ℝ) #B' := by
   obtain ⟨A', hA'A, B', hB'B, hA', hB', hmin⟩ := exists_subset_min_lt_expect_card_add_half
-    (div_pos four_pos hα) (mul_pos hα hδ) hA hB hc₁ hc₁A hc₂ hc₂B hc
+    (mul_pos hα hδ) hA hB hc₁ hc₁A hc₂ hc₂B hc
   refine ⟨A', hA'A, B', hB'B, hA', hB', le_add_sub_one_add_of_min_lt hα hα1 hδ hδε₁ hδ1 hεε₁ hε1
     (by positivity) (by positivity) hαA hαB hA' hB' (by exact_mod_cast card_le_card hA'A)
     (by exact_mod_cast card_le_card hB'B) hmin ?_⟩

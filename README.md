@@ -4,8 +4,9 @@ Lean 4 formalization of the main results of Béla Bollobás, Imre Leader and Mar
 [*Large sumsets from medium-sized subsets*](https://arxiv.org/abs/2206.09366): Theorems 1 and 2.
 
 The proofs follow the paper, with two exceptions. The proof of Theorem 1 uses a weaker form of
-Theorem 5. The proof of Theorem 2 replaces Theorem 3, which is due to Shao, with a minimization
-argument and the triangle removal lemma.
+Theorem 5, as explained in [*Theorem 8 from a weaker form of Theorem 5*](simplified_proof.tex).
+The proof of Theorem 2 replaces Theorem 3, which is due to Shao, with a minimization argument and
+the triangle removal lemma.
 
 ## Results
 
@@ -28,18 +29,18 @@ $\left\lvert B'\right\rvert = c_2$ and
 $$\left\lvert A' + B'\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\right\rvert - 1.$$
 
 **Theorem 2**
-(`LargeSumsetsFromMediumSizedSubsets.exists_forall_exists_subset_min_lt_expect_card_add`). Let
-$\sigma, \varepsilon > 0$. Then there is $c$ such that the following holds. Let $A$ and $B$ be
+(`LargeSumsetsFromMediumSizedSubsets.exists_forall_exists_subset_min_le_expect_card_add`). Let $K$
+be real and $\varepsilon > 0$. Then there is $c$ such that the following holds. Let $A$ and $B$ be
 nonempty subsets of an abelian group and let $c_1, c_2$ be integers with
 $1 \le c_1 \le \left\lvert A\right\rvert$ and $1 \le c_2 \le \left\lvert B\right\rvert$. If
-$c_1 c_2 > c \max(\left\lvert A\right\rvert, \left\lvert B\right\rvert)$, then there are nonempty
+$c_1 c_2 \ge c \max(\left\lvert A\right\rvert, \left\lvert B\right\rvert)$, then there are nonempty
 $A_0 \subseteq A$ and $B_0 \subseteq B$ with
-$\left\lvert A_0\right\rvert > (1 - \varepsilon) \left\lvert A\right\rvert$,
-$\left\lvert B_0\right\rvert > (1 - \varepsilon) \left\lvert B\right\rvert$ and
+$\left\lvert A_0\right\rvert \ge (1 - \varepsilon) \left\lvert A\right\rvert$,
+$\left\lvert B_0\right\rvert \ge (1 - \varepsilon) \left\lvert B\right\rvert$ and
 
-$$\mathbb{E} \left\lvert A' + B'\right\rvert >
-\min\bigl((1 - \varepsilon) \left\lvert A_0 + B_0\right\rvert, \sigma \left\lvert A_0\right\rvert,
-\sigma \left\lvert B_0\right\rvert\bigr),$$
+$$\mathbb{E} \left\lvert A' + B'\right\rvert \ge
+\min\bigl((1 - \varepsilon) \left\lvert A_0 + B_0\right\rvert, K \left\lvert A_0\right\rvert,
+K \left\lvert B_0\right\rvert\bigr),$$
 
 where $A'$ and $B'$ are the sets of $c_1$ points of $A_0$ and $c_2$ points of $B_0$ chosen
 independently and uniformly at random, with repetition.
@@ -54,9 +55,6 @@ names with a prime, by the library theorems.
 | --- | --- |
 | `ArithmeticProgression/Basic.lean` | Arithmetic progressions in an additive monoid |
 | `ArithmeticProgression/NearInterval.lean` | Arithmetic progressions of $\mathbb{Z}\_p$ close to an interval |
-| `ArithmeticRemoval/TripartiteGraph.lean` | The tripartite graph of the equation $a + b = c$, after Král, Serra and Vena |
-| `ArithmeticRemoval.lean` | The arithmetic removal lemma in a set of small doubling, from the triangle removal lemma of Mathlib |
-| `Cleanup.lean` | Large subsets with a small sumset of a pair of sets almost all of whose sums are popular |
 | `MediumSizedSubsets/Sampling.lean` | The expected size of $A' + B'$ as a sum over $A_0 + B_0$ of the probability that a sum is hit |
 | `MediumSizedSubsets/Potential.lean` | The minimization of a capped sumset size with a deletion penalty |
 | `MediumSizedSubsets/PopularSums.lean` | The popular sums of a minimizing pair |
@@ -86,8 +84,9 @@ and the use of AI coding agents.
 
 The Lean and Mathlib versions are pinned in `lean-toolchain`, `lakefile.toml` and
 `lake-manifest.json`. The library requires
-[LargeSumsetsFromSmallSubsets](https://github.com/gdahia/LargeSumsetsFromSmallSubsets) as a git
-dependency, which `lake build` fetches.
+[LargeSumsetsFromSmallSubsets](https://github.com/gdahia/LargeSumsetsFromSmallSubsets), and
+[AlmostAllBSG](https://github.com/gdahia/AlmostAllBSG) for the arithmetic removal lemma and the
+cleanup lemma used in Theorem 2, as git dependencies, which `lake build` fetches.
 
 ```sh
 lake exe cache get
@@ -102,7 +101,7 @@ statements, with the expected `sorry` warnings.
 `Challenge.lean` imports only Mathlib and defines nothing. It writes the expected size of Theorem 2
 as a `Finset.expect` over the pairs of maps `Fin c₁ → A₀` and `Fin c₂ → B₀`, and states Theorems 1
 and 2 as `exists_subset_card_eq_card_add_card_sub_one_le_card_add'` and
-`exists_forall_exists_subset_min_lt_expect_card_add'`, both with `sorry`. `comparator.json` names
+`exists_forall_exists_subset_min_le_expect_card_add'`, both with `sorry`. `comparator.json` names
 these two theorems, no definition holes, `LargeSumsetsFromMediumSizedSubsetsPalomar.Challenge` and
 `LargeSumsetsFromMediumSizedSubsetsPalomar.Solution` as the modules to compare, and `propext`,
 `Classical.choice` and `Quot.sound` as the permitted axioms. The two modules sit in

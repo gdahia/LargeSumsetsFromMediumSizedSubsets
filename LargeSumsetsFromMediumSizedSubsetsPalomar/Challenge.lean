@@ -39,20 +39,19 @@ theorem exists_subset_card_eq_card_add_card_sub_one_le_card_add' {α β : ℝ} (
         ∃ A' ⊆ A, ∃ B' ⊆ B, #A' = c₁ ∧ #B' = c₂ ∧ #A + #B - 1 ≤ #(A' + B') :=
   sorry
 
-/-- **Theorem 2** of Bollobás, Leader and Tiba. For `σ, ε > 0` there is `c` with the following
-property. Let `A` and `B` be finite nonempty subsets of an abelian group and let `1 ≤ c₁ ≤ #A`
-and `1 ≤ c₂ ≤ #B` satisfy `c₁ * c₂ > c * max #A #B`. There are `A₀ ⊆ A` and `B₀ ⊆ B` with
-`#A₀ > (1 - ε) * #A` and `#B₀ > (1 - ε) * #B` such that, for `c₁` points of `A₀` and `c₂` points
-of `B₀` chosen independently and uniformly at random, the sets `A'` and `B'` of chosen points
-satisfy `𝔼 #(A' + B') > min ((1 - ε) * #(A₀ + B₀)) (min (σ * #A₀) (σ * #B₀))`. -/
-theorem exists_forall_exists_subset_min_lt_expect_card_add' {σ ε : ℝ} (hσ : 0 < σ)
-    (hε : 0 < ε) :
+/-- **Theorem 2** of Bollobás, Leader and Tiba. For all `K` and `ε > 0` there is `c` with the
+following property. Let `A` and `B` be finite nonempty subsets of an abelian group and let
+`1 ≤ c₁ ≤ #A` and `1 ≤ c₂ ≤ #B` satisfy `c₁ * c₂ ≥ c * max #A #B`. There are `A₀ ⊆ A` and
+`B₀ ⊆ B` with `#A₀ ≥ (1 - ε) * #A` and `#B₀ ≥ (1 - ε) * #B` such that, for `c₁` points of `A₀` and
+`c₂` points of `B₀` chosen independently and uniformly at random, the sets `A'` and `B'` of chosen
+points satisfy `𝔼 #(A' + B') ≥ min ((1 - ε) * #(A₀ + B₀)) (min (K * #A₀) (K * #B₀))`. -/
+theorem exists_forall_exists_subset_min_le_expect_card_add' (K : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ c : ℝ, ∀ {G : Type*} [AddCommGroup G] [DecidableEq G] {A B : Finset G} {c₁ c₂ : ℕ},
       A.Nonempty → B.Nonempty → 1 ≤ c₁ → c₁ ≤ #A → 1 ≤ c₂ → c₂ ≤ #B →
-      c * max (#A : ℝ) #B < c₁ * c₂ →
+      c * max (#A : ℝ) #B ≤ c₁ * c₂ →
       ∃ A₀ ⊆ A, ∃ B₀ ⊆ B, A₀.Nonempty ∧ B₀.Nonempty ∧
-        (1 - ε) * #A < #A₀ ∧ (1 - ε) * #B < #B₀ ∧
-        min (min ((1 - ε) * #(A₀ + B₀)) (σ * #A₀)) (σ * #B₀) <
+        (1 - ε) * #A ≤ #A₀ ∧ (1 - ε) * #B ≤ #B₀ ∧
+        min (min ((1 - ε) * #(A₀ + B₀)) (K * #A₀)) (K * #B₀) ≤
           𝔼 ab : (Fin c₁ → A₀) × (Fin c₂ → B₀),
             (#(univ.image (fun i ↦ (ab.1 i : G)) + univ.image (fun i ↦ (ab.2 i : G))) : ℝ) :=
   sorry

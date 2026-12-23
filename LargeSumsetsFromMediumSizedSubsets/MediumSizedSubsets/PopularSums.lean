@@ -5,9 +5,9 @@ Authors: Gabriel Dahia
 -/
 module
 
-public import LargeSumsetsFromMediumSizedSubsets.ArithmeticRemoval
+public import AlmostAllBSG.ArithmeticRemoval
 public import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Sampling
-import LargeSumsetsFromMediumSizedSubsets.Cleanup
+import AlmostAllBSG.Cleanup
 import LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets.Potential
 import Mathlib.Data.Finset.CastCard
 import Mathlib.Tactic.Lemma
@@ -26,9 +26,9 @@ and uniformly at random have a sumset of expected size at least
 The pair `(X, Y)` minimizes `min #(X + Y) (D K * min #X #Y) + Lambda K ε * (#(A \ X) + #(B \ Y))`,
 so it is large. If the expected size were smaller, the popular sums, those with at least
 `alpha K ε * min #X #Y` representations, would be few and would carry all but a `delta K ε`
-proportion of the pairs of `X ×ˢ Y`. The cleanup theorem, when `#(X + Y) ≤ D K * min #X #Y`, or the
+proportion of the pairs of `X ×ˢ Y`. The cleanup lemma, when `#(X + Y) ≤ D K * min #X #Y`, or the
 covering bound otherwise, would then give a pair of nonempty subsets of `X` and `Y` with a smaller
-value.
+value. Both, with the removal threshold in `delta`, come from the `AlmostAllBSG` library.
 
 ## Main definitions
 
@@ -53,7 +53,7 @@ public section
 
 namespace LargeSumsetsFromMediumSizedSubsets.MediumSizedSubsets
 
-open Finset
+open AlmostAllBSG Finset
 
 open scoped Pointwise
 
@@ -74,7 +74,7 @@ private def Lambda (K ε : ℝ) : ℝ := 4 * D K / ε
 arithmetic removal lemma for the doubling `16 * D K ^ 7` and the error `rho K ε / D K`. -/
 @[expose] def delta (K ε : ℝ) : ℝ :=
   min (min (1 / 2) (rho K ε / 8))
-    (ArithmeticRemoval.removalBound (16 * D K ^ 7) (rho K ε / D K))
+    (ArithmeticRemoval.removalConst (16 * D K ^ 7) (rho K ε / D K))
 
 /-- The popularity threshold `α`: a sum is popular when it has at least `alpha K ε * min #X #Y`
 representations. -/
@@ -103,7 +103,7 @@ private lemma rho_le (hK : 1 ≤ K) (hε : 0 < ε) (hε1 : ε ≤ 1) : rho K ε 
 
 private lemma delta_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < delta K ε := by
   apply lt_min (lt_min (by norm_num) (div_pos (rho_pos hK hε) (by norm_num)))
-  exact ArithmeticRemoval.removalBound_pos (by positivity [D_pos hK])
+  exact ArithmeticRemoval.removalConst_pos (by positivity [D_pos hK])
     (div_pos (rho_pos hK hε) (D_pos hK))
 
 private lemma delta_le_half : delta K ε ≤ 1 / 2 :=
@@ -113,8 +113,8 @@ private lemma eight_mul_delta_le_rho : 8 * delta K ε ≤ rho K ε := by
   rw [← le_div_iff₀' (by norm_num)]
   exact min_le_of_left_le (min_le_right _ _)
 
-private lemma delta_le_removalBound :
-    delta K ε ≤ ArithmeticRemoval.removalBound (16 * D K ^ 7) (rho K ε / D K) :=
+private lemma delta_le_removalConst :
+    delta K ε ≤ ArithmeticRemoval.removalConst (16 * D K ^ 7) (rho K ε / D K) :=
   min_le_right _ _
 
 lemma alpha_pos (hK : 1 ≤ K) (hε : 0 < ε) : 0 < alpha K ε :=
@@ -347,7 +347,7 @@ private lemma exists_min_card_add_add_lt_of_card_add_le (hK : 1 ≤ K) (hε : 0 
         min (#(X + Y) : ℝ) (D K * min (#X : ℝ) #Y) := by
   obtain ⟨X₀, hX₀, Y₀, hY₀, hdX, hdY, hsum⟩ :=
     Cleanup.exists_subset_card_sdiff_le_card_add_le hX hY (by linarith [hundred_le_D hK])
-      (rho_pos hK hε) hS (delta_pos hK hε).le delta_le_removalBound hbad
+      (rho_pos hK hε) hS delta_le_removalConst hbad
   have hn : 0 < min (#X : ℝ) #Y := by positivity
   have hρn := mul_le_mul_of_nonneg_right (rho_le hK hε hε1) hn.le
   refine ⟨X₀, hX₀, Y₀, hY₀, nonempty_of_card_sdiff_lt (hdX.trans_lt ?_),

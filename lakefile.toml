@@ -9,9 +9,10 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
+# The arithmetic removal lemma in a set of small doubling and the cleanup lemma.
 [[require]]
-name = "mathlib"
-scope = "leanprover-community"
+name = "AlmostAllBSG"
+git = "https://github.com/gdahia/AlmostAllBSG"
 rev = "v4.37.1"
 
 # Proves Corollary 24 and a form of Theorem 31 of Bollobás, Leader and Tiba, *Large sumsets from
@@ -19,6 +20,13 @@ rev = "v4.37.1"
 [[require]]
 name = "LargeSumsetsFromSmallSubsets"
 git = "https://github.com/gdahia/LargeSumsetsFromSmallSubsets"
+rev = "1703089e24d1b1438f609c85a4e89263c0cd0e8f"
+
+# Required last: Lake lets later requires shadow earlier ones, so Mathlib's own manifest pins its
+# dependencies rather than the manifests of the repositories above.
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
 rev = "v4.37.1"
 
 # The full proof development; `Solution.lean` imports it.
