@@ -10,9 +10,9 @@ project:
     c₁c₂ ≥ c max(|A|, |B|). In Z_p, for α, β > 0 there is c such that if A and B are nonempty, α|B|
     ≤ |A|, α|A| ≤ |B| and |A| + |B| ≤ (1 - β)p, then some A' ⊆ A and B' ⊆ B of c₁ and c₂ points have
     |A' + B'| ≥ |A| + |B| - 1. In abelian groups, for K real and ε > 0 there is c such that for all
-    finite nonempty sets A and B there are A₀ ⊆ A and B₀ ⊆ B containing all but an ε proportion of A
-    and B for which the sets A' of c₁ random points of A₀ and B' of c₂ random points of B₀ satisfy
-    E|A' + B'| ≥ min((1 - ε)|A₀ + B₀|, K|A₀|, K|B₀|).
+    finite nonempty sets A and B there are nonempty A₀ ⊆ A and B₀ ⊆ B containing all but an ε
+    proportion of A and B for which the sets A' of c₁ random points of A₀ and B' of c₂ random points
+    of B₀ satisfy E|A' + B'| ≥ min((1 - ε)|A₀ + B₀|, K|A₀|, K|B₀|).
   authors:
     - "Gabriel Dahia"
   license: "Apache-2.0"
@@ -76,10 +76,11 @@ sources:
     note: >-
       Discrete Analysis 2019:18. The formalized paper proves Theorem 2 with Theorem 1.1 of this
       paper. The proof here instead minimizes min(|X + Y|, D|X|, D|Y|) + Λ(|A \ X| + |B \ Y|) over
-      pairs of subsets and removes the sums of a minimizer that are not popular with a variant of
-      Theorem 1.1 that assumes that the full sumset is small, proved from Corollary 2.5 of this
-      paper as in the remark that follows it. The proofs of this variant and of Corollary 2.5 are
-      in the AlmostAllBSG library, which this project imports.
+      pairs of subsets. When the full sumset of a minimizer is at most D times the size of its
+      smaller set, it uses a variant of Theorem 1.1 that assumes this bound, proved from Corollary
+      2.5 of this paper as in the remark that follows it. Above that cap it uses a covering bound
+      instead. The proofs of this variant, of Corollary 2.5 and of the covering bound are in the
+      AlmostAllBSG library, which this project imports. See fidelity.divergences.
     license: "unknown"
     author_endorsement: "not-contacted"
   - title: "A combinatorial proof of the removal lemma for groups"
@@ -115,8 +116,8 @@ related_formalizations:
     relationship: "builds-on"
     note: >-
       A Lake dependency by the same maintainer. Its arithmetic removal lemma in a set of small
-      doubling, its removal threshold removalConst and its cleanup lemmas are used in the proof of
-      Theorem 2.
+      doubling, its removal threshold removalConst, its cleanup lemma and its covering bound are
+      used in the proof of Theorem 2.
 
 status:
   scope: >-
@@ -153,7 +154,7 @@ automation:
         spend_usd: "not tracked"
         hardware: "local machine"
       prompting_notes: >-
-        Ten instructions in turn. The first asked to assemble the repository with Theorem 2 and
+        Eleven instructions in turn. The first asked to assemble the repository with Theorem 2 and
         the Palomar layout. The second asked to make the repository a formalization of the paper
         with the removal proof of Theorem 2, to formalize its other main results, to remove
         Theorem 1.1 of Fox, Luo, Pham and Zhou, and to follow the author's Palomar conventions.
@@ -167,8 +168,9 @@ automation:
         those standards. The eighth asked to move the repository to the latest commit of
         LargeSumsetsFromSmallSubsets and to do here the work analogous to that repository's recent
         commits. The ninth asked to replace the modules on the arithmetic removal lemma and the
-        cleanup lemma by the AlmostAllBSG library, as that repository had done. Finally, the
-        tenth asked to make the constants explicit, as in that repository.
+        cleanup lemma by the AlmostAllBSG library, as that repository had done. The tenth asked
+        to make the constants explicit, as in that repository, and the eleventh to fix the
+        problems that the Palomar review had found.
   spend_usd: "not tracked"
   notes: >-
     The first proofs of Theorem 2, the arithmetic removal lemma and the cleanup theorem were
@@ -188,10 +190,12 @@ automation:
     LargeSumsetsFromSmallSubsets, the agent stated Theorem 2 as the paper does, for every K and
     with non-strict inequalities, kept the strict form with an explicit constant as a lemma of
     the library, and made the description and the list of divergences here follow those of that
-    repository. Finally, it replaced the local modules on the arithmetic removal lemma and the
-    cleanup lemma by a dependency on the AlmostAllBSG library, and replaced every existentially
-    quantified constant and threshold of the library by an explicit one. Every proof is checked
-    by Lean.
+    repository. It went on to replace the local modules on the arithmetic removal lemma and the
+    cleanup lemma by a dependency on the AlmostAllBSG library, and every existentially
+    quantified constant and threshold of the library by an explicit one. After the Palomar
+    review, the agent added to Theorem 2 that A₀ and B₀ are nonempty, and rewrote the account of
+    its proof here to cover the case in which the full sumset of the minimizer exceeds the cap.
+    Every proof is checked by Lean.
 
 fidelity:
   divergences: >-
@@ -199,15 +203,29 @@ fidelity:
     Corollary 24 of Large sumsets from small subsets, taken from LargeSumsetsFromSmallSubsets,
     which proves it by a different argument. The proof of Theorem 1 uses a weaker form of Theorem
     5, in which the subsets of B depend on the set A, and builds the sample of Y in the proof of
-    Theorem 8 from the sample of X, as simplified_proof.tex explains. Theorem 2 is proved
-    without Theorem 3 of the paper (Shao), by a minimization argument, a variant of it that
-    assumes that the full sumset is small, and the triangle removal lemma.
+    Theorem 8 from the sample of X, as simplified_proof.tex explains.
 
-    Statements. In Theorem 2, the sets A* and B* of the paper are A₀ and B₀. The random
-    points are the values of uniformly random functions Fin c₁ → A₀ and Fin c₂ → B₀, and the
-    expectation is the average over all pairs of such functions. In Theorems 1 and 2 the constants
-    are explicit and of tower type, CauchyDavenportBound.c α β and MediumSizedSubsets.c K ε, both
-    defined through Mathlib's triangleRemovalBound.
+    Theorem 2 is proved without Theorem 3 of the paper (Shao), by a minimization argument. Raise K
+    and lower ε so that K ≥ 1 and ε ≤ 1, set D = 100K³ and Λ = 4D/ε, and take nonempty X ⊆ A and
+    Y ⊆ B minimizing min(|X + Y|, D|X|, D|Y|) + Λ(|A \ X| + |B \ Y|). The penalty keeps all but an
+    ε/4 proportion of A and of B. If the expected size of the sumset of the samples of X and Y is
+    too small, then the popular sums, those with many representations, carry all but a small
+    proportion of the pairs of X × Y. In each of the following two cases, some nonempty subsets of X
+    and Y have a smaller value, which contradicts minimality. If |X + Y| ≤ D min(|X|, |Y|), there
+    are fewer than (1 - ε/2)|X + Y| popular sums. A variant of Theorem 1.1 of Shao, which assumes
+    this bound on |X + Y| and is proved with the triangle removal lemma, deletes few elements and
+    leaves a sumset not much larger than the set of popular sums. The sumset term then decreases by
+    more than the penalty of the deleted elements. If |X + Y| > D min(|X|, |Y|), that variant does
+    not apply. There are then fewer than 2K min(|X|, |Y|) popular sums, so |X| and |Y| are within a
+    factor 4K of each other. Deleting the few elements with many unpopular sums leaves X₁ and Y₁,
+    and a covering bound gives |X₁ + Y₁| < 16K³ min(|X|, |Y|). The sumset term then decreases from
+    D min(|X|, |Y|) by more than the penalty of the deleted elements.
+
+    Statements. In Theorem 2, the sets A* and B* of the paper are A₀ and B₀, which are also stated
+    to be nonempty. The random points are the values of uniformly random functions Fin c₁ → A₀ and
+    Fin c₂ → B₀, and the expectation is the average over all pairs of such functions. In Theorems 1
+    and 2 the constants are explicit and of tower type, CauchyDavenportBound.c α β and
+    MediumSizedSubsets.c K ε, both defined through Mathlib's triangleRemovalBound.
 
 review:
   status: "self-assessed"

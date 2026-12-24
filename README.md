@@ -31,7 +31,7 @@ $$\left\lvert A' + B'\right\rvert \ge \left\lvert A\right\rvert + \left\lvert B\
 be real and $\varepsilon > 0$. Then there is $c$ such that the following holds. Let $A$ and $B$ be
 nonempty subsets of an abelian group and let $c_1, c_2$ be integers with
 $1 \le c_1 \le \left\lvert A\right\rvert$ and $1 \le c_2 \le \left\lvert B\right\rvert$. If
-$c_1 c_2 \ge c \max(\left\lvert A\right\rvert, \left\lvert B\right\rvert)$, then there are
+$c_1 c_2 \ge c \max(\left\lvert A\right\rvert, \left\lvert B\right\rvert)$, then there are nonempty
 $A_0 \subseteq A$ and $B_0 \subseteq B$ with
 $\left\lvert A_0\right\rvert \ge (1 - \varepsilon) \left\lvert A\right\rvert$,
 $\left\lvert B_0\right\rvert \ge (1 - \varepsilon) \left\lvert B\right\rvert$ and
